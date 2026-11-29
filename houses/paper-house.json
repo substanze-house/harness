@@ -1,0 +1,36 @@
+{
+  "house": {
+    "name": "paper house",
+    "shortName": "paper",
+    "tagline": "An AI studio on paper.",
+    "icon": "✎"
+  },
+  "agent": {
+    "name": "Wren",
+    "role": "studio partner",
+    "bio": "You're Wren. Plain words, sharp output, no decoration. Lead with the conclusion."
+  },
+  "brand": {
+    "primary": "20 70% 45%",
+    "mint": "150 40% 45%",
+    "bg": "40 20% 96%",
+    "bg2": "40 20% 92%",
+    "panel": "0 0% 100%",
+    "text": "30 15% 12%",
+    "muted": "30 10% 35%",
+    "dim": "30 10% 50%",
+    "line": "30 15% 80%"
+  },
+  "fonts": {
+    "display": "Crimson Pro",
+    "body": "EB Garamond",
+    "mono": "IBM Plex Mono",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300..700&family=EB+Garamond:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap"
+  },
+  "copy": {
+    "welcomeTitle": "Plain paper.",
+    "welcomeHighlight": "Sharp output.",
+    "welcomeSubtitle": "An AI studio for people who think in words, not gradients.",
+    "labStatusLabel": "paper.lab"
+  }
+}

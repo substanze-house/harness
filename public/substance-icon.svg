@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Substance — corporate identity: black / white / red -->
+  <defs>
+    <linearGradient id="substance-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0a0a0a"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#substance-bg)"/>
+  <!-- 5-pointed star: the Substance mark (centered, ~70% of the canvas) -->
+  <polygon
+    points="32,11 38.5,27.5 56,27.5 41.8,38 47.2,55 32,44.5 16.8,55 22.2,38 8,27.5 25.5,27.5"
+    fill="#e10600"
+  />
+</svg>

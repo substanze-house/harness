@@ -1,0 +1,113 @@
+/**
+ * SUBSTANZE — Design tokens (CSS).
+ *
+ * Alineado con el lenguaje visual de DeepSeek Harness (estudiado en su
+ * sistema de diseño): tipografía sistema + Montserrat de marca, radios
+ * 4/8/12/16/20/28, movimiento 0.2s ease-in-out, paleta neutra azulada y
+ * acento DeepSeek. Los colores de la "casa" siguen mandando en la app.
+ */
+:root {
+  /* ---------- Tipografía ---------- */
+  --ui-font-text: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --ui-font-brand: "Montserrat", var(--ui-font-text);
+  --ui-font-mono: "SF Mono", "JetBrains Mono", "Fira Code", Consolas,
+    "Liberation Mono", Menlo, monospace;
+
+  /* ---------- Movimiento ---------- */
+  --ui-duration-instant: 100ms;
+  --ui-duration-fast: 100ms;
+  --ui-duration-base: 200ms;
+  --ui-duration-slow: 300ms;
+
+  --ui-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ui-ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ui-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ui-ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+
+  /* ---------- Radio ---------- */
+  --ui-radius-xs: 4px;
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 12px;
+  --ui-radius-lg: 16px;
+  --ui-radius-xl: 20px;
+  --ui-radius-panel: 28px;
+  --ui-radius-full: 9999px;
+
+  /* ---------- Elevación ---------- */
+  --ui-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --ui-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.35);
+  --ui-shadow-md: 0 8px 24px rgb(0 0 0 / 0.4);
+  --ui-shadow-lg: 0 16px 48px rgb(0 0 0 / 0.45);
+
+  /* ---------- Paleta DSH (dark) ---------- */
+  --ui-bg-base: #151517;
+  --ui-bg-layer-1: #232324;
+  --ui-bg-layer-2: #2c2c2e;
+  --ui-bg-layer-3: #353638;
+  --ui-border-l1: rgb(255 255 255 / 0.06);
+  --ui-border-l2: rgb(255 255 255 / 0.12);
+  --ui-border-l3: rgb(255 255 255 / 0.16);
+  --ui-border-l4: rgb(255 255 255 / 0.2);
+  --ui-text-1: #f5f5f5;
+  --ui-text-2: #adb2b8;
+  --ui-text-3: #81858c;
+  --ui-accent: #7aaaff;      /* deepseek-400 */
+  --ui-accent-strong: #4176e6; /* deepseek-500 */
+  --ui-ok: #22c55e;
+  --ui-warn: #f59e0b;
+  --ui-danger: #ef4444;
+
+  /* ---------- Semánticos (caen a la casa si está presente) ---------- */
+  --ui-bg: var(--bg-base, var(--ui-bg-base));
+  --ui-bg-elev: var(--bg-elev, var(--ui-bg-layer-1));
+  --ui-bg-panel: var(--bg-panel, var(--ui-bg-layer-2));
+  --ui-border: var(--line, var(--ui-border-l2));
+  --ui-border-strong: var(--line-strong, var(--ui-border-l4));
+  --ui-fg: var(--txt, var(--ui-text-1));
+  --ui-fg-muted: var(--txt-muted, var(--ui-text-2));
+  --ui-fg-dim: var(--txt-dim, var(--ui-text-3));
+
+  /* ---------- Foco ---------- */
+  --ui-focus-ring-width: 2px;
+  --ui-focus-ring-color: var(--ui-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-duration-instant: 0ms;
+    --ui-duration-fast: 0ms;
+    --ui-duration-base: 0ms;
+    --ui-duration-slow: 0ms;
+  }
+}
+
+/* Foco accesible sutil (anillo de 2px en el acento). */
+:focus-visible {
+  outline-color: var(--ui-focus-ring-color);
+  outline-width: var(--ui-focus-ring-width);
+}
+
+/* Esquinas superellipse (squircles) cuando el motor las soporta. */
+@supports (corner-shape: superellipse(1.5)) {
+  :root { --ui-corner-shape: superellipse(1.5); }
+  *, *::before, *::after { corner-shape: var(--ui-corner-shape); }
+}
+
+/* Caret de streaming (chat) */
+.ui-caret {
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: currentColor;
+  border-radius: 1px;
+  animation: ui-blink 1s steps(2, start) infinite;
+}
+@keyframes ui-blink {
+  to { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-caret { animation: none; }
+}

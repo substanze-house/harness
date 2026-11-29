@@ -1,0 +1,28 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+const LOCAL='local-orchestrator/deepseek-r1',out=process.env.LOCAL_ORCHESTRATOR_TEST_OUTPUT??'test-results/local-orchestrator';await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();page.setDefaultTimeout(12000);
+const remote=[],control=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
+await context.addInitScript(()=>{if(localStorage.getItem('local-orchestrator-fixture'))return;localStorage.setItem('local-orchestrator-fixture','1');localStorage.setItem('substanze-settings',JSON.stringify({state:{apiKeys:{deepseek:'fixture-only-key'},customModels:[],connections:[],theme:'dark',lang:'es',defaultModel:'deepseek/deepseek-chat',orchestratorModel:'openrouter/auto',autoStartEngine:false},version:0}));localStorage.setItem('substanze-chat',JSON.stringify({state:{conversations:[{id:'preserved',title:'Conversación conservada',model:'deepseek/deepseek-chat',messages:[],createdAt:1,updatedAt:1}],activeId:'preserved'},version:0}));});
+await context.route('http://127.0.0.1:8092/v1/**',async route=>{
+ if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'}});
+ let content='';if(route.request().url().endsWith('/models'))return route.fulfill({status:200,json:{data:[{id:'substanze-orchestrator'}]},headers:{'Access-Control-Allow-Origin':'*'}});
+ const req=route.request().postDataJSON();control.push(req);assert.equal(req.model,'substanze-orchestrator');assert.equal(req.messages[0].role,'system');const system=req.messages[0].content;
+ if(system.includes('Reformula'))content='Crear saludo.txt con Hola SUBSTANZE.';
+ else if(system.includes('JSON exacto'))content=JSON.stringify({analisis:'El modelo local resuelve la tarea sin servicios externos.',especialistas:[],ejecutor:LOCAL,rondas:1,criterios:['Existe saludo.txt con Hola SUBSTANZE']});
+ else if(system.includes('JSON estricto'))content=JSON.stringify({accept:true,reason:'El archivo cumple el encargo.',instructions:''});
+ else if(system.includes('Eres el ejecutor'))content='```WRITE: saludo.txt\nHola SUBSTANZE\n```\nArchivo preparado.';
+ else content='Crear saludo.txt con el contenido solicitado.';
+ return route.fulfill({status:200,json:{choices:[{message:{content},finish_reason:'stop'}]},headers:{'Access-Control-Allow-Origin':'*'}});
+});
+await context.route(/^https:\/\//,route=>{if(!/fonts\.(googleapis|gstatic)\.com/.test(route.request().url()))remote.push(route.request().url());return route.fulfill({status:402,json:{error:{message:'External calls forbidden in test'}}});});
+async function shot(name){await page.screenshot({path:out+'/'+name+'.png',animations:'disabled'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
+try{
+ await page.goto('http://127.0.0.1:4173/orchestrator');await page.getByRole('heading',{name:'Orquestador local',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:/Elegir proveedor y modelo/}).count(),0);await page.getByText('Motor local conectado',{exact:true}).waitFor();await shot('local-es');
+ await page.getByRole('textbox',{name:'Idea para el orquestador'}).fill('Crea un saludo.');await page.getByRole('button',{name:'Destilar con el modelo local',exact:true}).click();await page.getByLabel('Encargo que revisará el orquestador').waitFor();await page.getByRole('button',{name:'Pedir al orquestador su plan',exact:true}).click();await page.getByRole('button',{name:'Aprobar el plan y ejecutar',exact:true}).waitFor();await shot('plan-local');
+ await page.getByRole('button',{name:'Aprobar el plan y ejecutar',exact:true}).click();await page.getByRole('heading',{name:'Resultado aceptado por el orquestador local',exact:true}).waitFor();await page.getByRole('button',{name:'saludo.txt',exact:true}).click();await page.getByText('Hola SUBSTANZE',{exact:true}).waitFor();await shot('resultado-local');
+ assert.ok(control.length>=6);assert.deepEqual(remote,[]);const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('substanze-settings')).state);assert.equal(saved.defaultModel,'deepseek/deepseek-chat');assert.equal(saved.apiKeys.deepseek,'fixture-only-key');
+ await page.goto('http://127.0.0.1:4173/settings');assert.equal(await page.getByRole('button',{name:/Modelo del orquestador:|Orchestrator model:/}).count(),0);await page.locator('[data-local-status=ready]').waitFor();await shot('ajustes-local');
+ await page.getByRole('button',{name:'Idioma',exact:true}).click();await page.getByRole('menuitemradio',{name:'English',exact:true}).click();await page.goto('http://127.0.0.1:4173/orchestrator');await page.getByRole('heading',{name:'Local orchestrator',exact:true}).waitFor();await shot('local-en');
+ for(const [width,height]of[[1100,720],[390,844]]){await page.setViewportSize({width,height});await shot('local-en-'+width);}
+ assert.deepEqual(errors,[]);console.log('PASS local orchestrator UI: fixed local identity, complete local workflow, file approval, settings, both languages, responsive layout; legacy cloud coordinator ignored, chat model and credentials preserved, no external generation calls.');
+}catch(error){await shot('failure');console.log((await page.locator('body').innerText()).slice(-2200));throw error;}finally{await browser.close();}

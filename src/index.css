@@ -1,0 +1,255 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Substance palette — black / white / violet, neutral darks */
+  :root {
+    /* Modo LIGHT por defecto (cuando <html> no tiene clase .dark) */
+    --background: 0 0% 98%;            /* #fafafa */
+    --foreground: 0 0% 9%;             /* #171717 */
+    --card: 0 0% 100%;                 /* #ffffff */
+    --card-foreground: 0 0% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 258 90% 66%;            /* #8b5cf6 — violet (neutral, no political reading) */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 94%;             /* #f0f0f0 */
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 94%;
+    --muted-foreground: 0 0% 40%;      /* #666666 */
+    --accent: 258 60% 95%;             /* violet muy pálido */
+    --accent-foreground: 258 60% 40%;
+    --destructive: 0 72% 51%;          /* rojo — CONVENCIÓN de error (no branding) */
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 84%;                /* #d4d4d4 */
+    --input: 0 0% 90%;
+    --ring: 258 90% 66%;
+    --radius: 0.5rem;
+    --sidebar: 0 0% 96%;               /* un pelín más oscuro que el fondo */
+    --sidebar-foreground: 0 0% 9%;
+    --sidebar-accent: 258 60% 95%;
+    --sidebar-accent-foreground: 258 60% 40%;
+    --sidebar-border: 0 0% 88%;
+
+    /* Vars específicas del house (las usa applyHouse) — versiones LIGHT.
+       applyHouse las pisa con inline styles según el theme activo, pero
+       dejamos defaults coherentes aquí por si applyHouse aún no corrió.
+       Formato HSL puro (sin hsl(...)) para que hsl(var(--txt)) funcione
+       en gradientes y otros usos. */
+    --bg-base: hsl(0 0% 98%);
+    --bg-2: hsl(0 0% 95%);
+    --bg-panel: hsl(0 0% 100%);
+    --bg-elev: hsl(0 0% 95%);
+    --txt: 0 0% 9%;
+    --txt-muted: 0 0% 40%;
+    --txt-dim: 0 0% 45%;
+    --line: hsla(0, 0%, 9%, 0.10);
+    --line-strong: hsla(0, 0%, 9%, 0.18);
+    --mint: 258 90% 72%;
+  }
+
+  .dark {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 258 90% 72%;            /* violet ligeramente más claro en dark */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 13%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 0 0% 62%;
+    --accent: 0 0% 11%;
+    --accent-foreground: 258 60% 72%;
+    --destructive: 0 72% 51%;          /* rojo — convención de error */
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 18%;
+    --input: 0 0% 13%;
+    --ring: 258 90% 72%;
+    --sidebar: 0 0% 4%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-accent: 0 0% 9%;
+    --sidebar-accent-foreground: 258 60% 72%;
+    --sidebar-border: 0 0% 11%;
+
+    /* House vars en modo dark (valores originales de DEFAULT_HOUSE). */
+    --bg-base: #0a0a0a;
+    --bg-2: #121212;
+    --bg-panel: #1a1a1a;
+    --bg-elev: #161616;
+    --txt: #f5f5f5;
+    --txt-muted: #9e9e9e;
+    --txt-dim: #737373;
+    --line: rgba(220, 220, 220, 0.13);
+    --line-strong: rgba(220, 220, 220, 0.28);
+    --mint: 258 90% 72%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html, body, #root {
+    @apply h-full;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01" 1, "cv11" 1;
+    overflow: hidden;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(138, 147, 168, 0.3) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgba(138, 147, 168, 0.3);
+    border-radius: 3px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(138, 147, 168, 0.5);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* house-aware gradient text — uses CSS variables set by the house config */
+  .gradient-text {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--txt)) 0%,
+      hsl(var(--primary)) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gradient-text-mint {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--mint)) 0%,
+      color-mix(in oklab, hsl(var(--mint)) 60%, white) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* house-aware button gradient — primary → mint, 135° */
+  .house-gradient {
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      color-mix(in oklab, hsl(var(--primary)) 70%, hsl(var(--mint))) 100%
+    );
+  }
+
+  .gradient-border {
+    position: relative;
+    background: hsl(var(--card));
+    border-radius: var(--radius);
+  }
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--mint)) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .glass {
+    background: hsl(var(--background) / 0.6);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+  }
+
+  .grid-pattern {
+    background-image:
+      linear-gradient(to right, rgba(220, 220, 220, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(220, 220, 220, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .dot-pattern {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgba(220, 220, 220, 0.10) 1px,
+      transparent 0
+    );
+    background-size: 20px 20px;
+  }
+
+  /* substance style: subtle red scan lines */
+  .scanlines {
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 2px,
+      rgba(225, 6, 0, 0.03) 2px,
+      rgba(225, 6, 0, 0.03) 4px
+    );
+  }
+
+  .text-display {
+    font-family: "Anybody", "Instrument Sans", system-ui, sans-serif;
+    font-variation-settings: "wdth" 110, "wght" 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* substance cap-row hover: gradient underline + arrow slide */
+  .cap-row {
+    position: relative;
+    transition: background 0.4s ease, padding 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cap-row::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(225, 6, 0, 0.5) 30%,
+      rgba(225, 6, 0, 0.5) 70%,
+      transparent 100%
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cap-row:hover::after {
+    transform: scaleX(1);
+  }
+  .cap-row .cap-arrow {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+}

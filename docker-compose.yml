@@ -1,0 +1,21 @@
+# Substance on a VPS
+#
+#   docker compose up -d --build
+#
+# Then point your domain's A record at the VPS, set up TLS (see DEPLOY-VPS.md),
+# and the app is live on https://your-domain.
+
+services:
+  substance:
+    build: .
+    image: substance:latest
+    container_name: substance
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      # - "443:443"  # uncomment after TLS is set up
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Rust / Tauri build
+src-tauri/target/
+src-tauri/Cargo.lock
+src-tauri/gen/schemas/
+
+# Local inference engine binaries (669M of ggml/cuda runtime — not source)
+engine/
+
+# Screenshots (large PNGs used by README — regenerate via scripts/screenshot*.mjs)
+screenshots/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Tauri dev artifacts
+src-tauri/WixTools/
+
+# Plugin caches (if any)
+.claude/
+
+# Descriptores del motor: los escribe el auto-tuner con rutas locales de cada máquina
+# (el *.example.json documenta el formato)
+descriptors/*.json
+!descriptors/*.example.json
+
+# Machine configuration and generated files
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.pem
+*.key
+*.pfx
+node_modules/
+.next/
+.venv/
+__pycache__/
+**/target/
+engine/
+models/
+.local/
+*.db
+*.sqlite*
+*.log
+*.tsbuildinfo

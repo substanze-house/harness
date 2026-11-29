@@ -1,0 +1,11 @@
+# SUBSTANZE: marca e idiomas
+
+El nombre visible del producto es **SUBSTANZE**. El logo es un monograma S geométrico, con bandas conectadas y una marca tipográfica en mayúsculas. Los SVG editables están en `public/brand/`; `src/components/BrandMark.tsx` utiliza el mismo símbolo en la interfaz. La paleta combina violeta #8B5CF6, lavanda #A78BFA, grafito #17151F y blanco. Mantener un margen mínimo de ¼ de la altura del símbolo y un tamaño mínimo de 16 px. Hay versiones clara, oscura y monocroma. Los iconos nativos se generan con la herramienta `tauri icon` a partir del SVG.
+
+Español es el idioma inicial. El selector **ES / EN** de la cabecera ofrece Español y English. La misma elección está en Ajustes → Preferencias → Idioma. La preferencia se guarda en el registro de ajustes existente y actualiza `html.lang`. Cambiar de idioma no remonta las vistas ni borra borradores.
+
+`src/lib/i18n.ts` contiene las claves de traducción de las pantallas. `ui-copy.json` contiene pares revisados de textos estáticos adicionales. `ui-locale.ts` permite traducir copias estáticas, errores e interpolaciones fuera de React sin importar el registro de credenciales. `use-ui-language.ts` suscribe los componentes a cambios de idioma. Traducir etiquetas al mostrarlas; conservar identificadores de modelos, valores de formularios, rutas, código y contenido escrito por el usuario. No aplicar traducción automática al DOM ni a conversaciones o proyectos existentes.
+
+Se mantienen el identificador nativo `com.depadua.house`, el ejecutable interno `substance.exe` y los nombres de almacenamiento compatibles para conservar los datos de la instalación anterior. Las identidades predeterminadas antiguas se presentan como SUBSTANZE sin restablecer los colores, fuentes ni ajustes del agente personalizados. Se conserva la atribución y licencia MIT del proyecto original.
+
+Verificación: `tests/ui-locale.test.ts` y `scripts/test-substanze-languages.mjs`. La prueba de navegador usa datos aislados, bloquea peticiones externas y recorre las diez pantallas, las pestañas de ajustes, el asistente de proyectos y el selector de modelos en ambos idiomas. Comprueba persistencia del idioma, conservación de borradores, textos originales y credenciales ficticias. Las capturas y volcados permiten revisar la cobertura visual.

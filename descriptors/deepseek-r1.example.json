@@ -1,0 +1,21 @@
+{
+  "id": "deepseek-r1",
+  "backend": "llama.cpp",
+  "source": "C:/RUTA/A/TU/engine/models/deepseek-r1-7b-q4km.gguf",
+  "endpoint": "http://127.0.0.1:8090/v1",
+  "launchArgs": [
+    "-c",
+    "29440",
+    "-ngl",
+    "-1"
+  ],
+  "contextSize": 29440,
+  "gpuLayers": "all",
+  "chatTemplate": "jinja-auto",
+  "probe": {
+    "freeVramMiB": 0,
+    "testLatencyMs": 0,
+    "testOk": false,
+    "note": "Rellénalo con node scripts/auto-tune.ts <ruta-gguf> deepseek-r1 8090 — el auto-tuner mide tu VRAM y escribe esta ficha."
+  }
+}

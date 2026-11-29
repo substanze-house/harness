@@ -1,0 +1,259 @@
+# SEED — Standard Endpoint for Every Device
+
+> Una pieza, cero dependencias, que integra IA en dispositivos de cualquier tamaño
+> sobre los cimientos que ya existen.
+
+SEED es un cliente TypeScript que habla el protocolo OpenAI-compatible (`/v1`) y
+lo convierte en algo que funciona donde corra `fetch`: navegador, Node, Tauri,
+Raspberry, Kria, o el móvil que tengas en el bolsillo. No inventa un protocolo.
+Descubre qué IA tiene el dispositivo, le pide lo que necesita, y devuelve el
+resultado o falla con el problema exacto.
+
+---
+
+## 1. El principio rector
+
+**Contratos verificables o nada.**
+
+Cuando SEED le pide a un modelo una respuesta con forma exacta, o el modelo
+cumple el contrato y SEED devuelve el valor, o SEED lanza una excepción con los
+problemas exactos del esquema. No existe el "casi-bien". No existe el "yo te
+lo arreglo por ti". No existe el modo silencioso.
+
+La incertidumbre se gestiona, no se ignora. Si el modelo falla el contrato,
+SEED le devuelve al modelo su propio error para que se repare (hasta N veces),
+o se rinde con honestidad.
+
+Este principio es la raíz de los demás. Todo lo que SEED hace se subordina a
+esto: o cumple, o grita. Sin término medio.
+
+---
+
+## 2. Los principios derivados
+
+Son los que el código ya obeye, destilados a partir del rector.
+
+### 2.1 El estándar es el enchufe, no la religión
+
+SEED habla la API OpenAI-compatible (`/v1`) porque ya es la lingua franca
+del ecosistema. Ollama, LM Studio, MiniMax, y la práctica totalidad de
+proveedores la implementan. No inventamos un protocolo. Tomamos lo que existe
+y lo recombinamos en una interfaz honesta.
+
+### 2.2 Descubrir antes que asumir
+
+SEED pregunta al dispositivo qué IA tiene disponible en vez de dar nada por
+hecho. Si hay local, lo usa. Si no, lo dice. Si la nube está configurada con
+consentimiento, la considera. Si no, no la inventa.
+
+### 2.3 Privado por defecto, nube por consentimiento
+
+La política `private` no sale nunca del dispositivo. La nube es consentimiento
+explícito, no fallback mudo. Si pides `private` y no hay IA local, SEED falla
+loud con el motivo exacto. La política `any` es el equilibrio por defecto.
+La política `fast` ordena por latencia medida.
+
+### 2.4 Cualquier tamaño, con memoria contada
+
+SEED corre donde corra `fetch`. Pero "cualquier tamaño" no es marketing: tiene
+que vérselas con la memory wall del dispositivo. Si pides un modelo que no
+cabe, SEED falla con la cifra exacta. Si cabe pero deja poco margen, emite
+un evento `memory_pressure` antes de empezar. Nunca asume. Nunca prueba a
+ver si cuela. Mide primero.
+
+### 2.5 Probado o no existe
+
+`seed.test.ts` y `seed-project.test.ts` son parte de la semilla. Sin red,
+sin modelos reales, todo con fetch simulado. 24 tests, 0 dependencias en
+runtime. Si algo cambia, los tests lo demuestran. Si los tests fallan, el
+commit no va.
+
+### 2.6 La cadena de montaje se deja mirar
+
+Cada decisión interna de SEED se puede observar: discovery, elección de
+modelo, retry, repair, embed, fin. El host decide qué hacer con esos
+eventos. La caja no es opaca: se abre.
+
+---
+
+## 3. La memoria como contrato (derivado del rector)
+
+El principio rector se extiende a los recursos del dispositivo. Cuando SEED
+carga un modelo, no pregunta "¿cuánta RAM tienes?". Pregunta "¿cuánta RAM
+**libre** tienes, después del sistema, del runtime y del modelo?".
+
+Si el modelo no cabe, `Seed.auto()` falla con el motivo exacto:
+
+> seed: el modelo "llama3.1:8b" requiere ~5.3GB (modelo + KV cache),
+> este dispositivo tiene 3.8GB libres.
+
+Si cabe pero deja poco margen, emite `memory_pressure` y el host decide
+si aborta, degrada, o sigue con el riesgo documentado.
+
+Este derivado nace de una conversación con un ingeniero de sistemas
+embebidos que vio el problema desde la memory wall: la NPU espera datos
+el 80% del tiempo, y la única manera honesta de trabajar es medir antes
+de prometer.
+
+---
+
+## 4. Lo que SÍ es (alcance verificable hoy)
+
+Esto es lo que SEED promete **ahora mismo**, no en una v0.3. Lo que está
+en la lista, está en el código y pasa tests.
+
+- `Seed.auto()` — descubre runtimes locales, mide el dispositivo, aplica
+  la política, devuelve un cliente listo o falla con el motivo.
+- `complete()` — chat completion con streaming SSE, reintentos sin
+  duplicar tokens, eventos observables.
+- `completeJSON()` — el contrato verificable. Esquema + auto-reparación
+  con feedback al modelo + excepción con los problemas si agota los
+  intentos.
+- `embed()` — embeddings vía el endpoint `/v1/embeddings`, en el orden
+  de los textos de entrada, con el modelo que se llame `*embed*` o el
+  que se indique.
+- `mapProject()` — mapea un proyecto gratis, sin gastar un token:
+  nombre, stack, archivos clave, árbol, conteo por lenguaje.
+- `ProjectMemory` — RAG local con chunking determinista, embeddings
+  versionados, coseno, contexto con citas de ruta y score.
+- `validate()` + `extractJSON()` — el subconjunto de JSON Schema que
+  SEED entiende, y el extractor tolerante a la realidad de los modelos.
+
+Todo esto en **cero dependencias**, en TypeScript, en un solo archivo
+porConcern (`seed.ts` para runtime, `seed-project.ts` para memoria).
+
+---
+
+## 5. Lo que NO es (tan importante como el alcance)
+
+Si no escribimos lo que SEED NO es, alguien lo pedirá y terminaremos
+haciendo de todo.
+
+- NO es un framework de agentes. El orquestador es otra capa. SEED es
+  el enchufe, no el cerebro que decide.
+- NO es un servidor. No levanta puertos. No compite con Ollama, lo
+  complementa.
+- NO es un cliente de Anthropic, Gemini, Cohere, Mistral. El estándar
+  es OpenAI-compatible. Los demás quedan para traductores externos.
+- NO es un RAG mágico. `ProjectMemory` es memoria local con chunking
+  y coseno. No hace re-ranking, ni query expansion, ni graphRAG.
+- NO es un producto comercial. Es lab, MIT, sin empresa, sin pricing,
+  sin premium tier. Si quieres algo así, fork.
+- NO es una demo con benchmark de marketing. Si un número no se puede
+  medir en local, no se publica.
+- NO intenta predecir qué modelo es mejor para tu tarea.
+  `MODEL_FOR_SIZE` es una sugerencia editable, no un veredicto.
+- NO normaliza silenciosamente. Si tu JSON falla, no te lo "arregla".
+  Te lanza el problema para que lo veas.
+
+---
+
+## 6. Edge y móvil como dirección honesta
+
+SEED está diseñado para correr en cualquier dispositivo con `fetch` y
+Linux embebido. **Pero el código actual solo ha sido probado en desktop**.
+
+La dirección es clara: en una Raspberry Pi 5, en una Kria K26 de AMD, en
+un iPhone con ANE, en un Pixel con Tensor. Pero mientras nadie lo pruebe
+en esos dispositivos y lo documente con datos, **es dirección, no
+logro**.
+
+Lo que sabemos del gap (con substance, no con marketing):
+
+- **Core ML** (Apple) funciona en iOS pero no hay un `/v1/chat/completions`
+  estándar. Existen apps monolíticas, no un cliente portable.
+- **Qualcomm AI Engine** requiere SDK propietario + modelos en formato DLC.
+  No hay "Ollama para Snapdragon".
+- **MediaTek APU** es aún más cerrado.
+- **Google Tensor TPU + NNAPI** está mejor posicionado, pero ningún
+  backend expone OpenAI-compat de forma estándar.
+- **llama.cpp con Vulkan** corre en Android, pero requiere compilar
+  para cada dispositivo.
+
+El gap existe. SEED no lo cierra hoy. SEED lo cierra cuando alguien
+escriba el adapter in-process, lo pruebe en hardware, y documente los
+resultados con honestidad.
+
+---
+
+## 7. Cómo se conecta con el resto
+
+SEED no está solo. Hay un sistema de capas, y cada capa tiene su trabajo.
+No se mezclan.
+
+- **SEED** es el enchufe. Habla con cerebros, no piensa. No sabe qué
+  modelo usar, no sabe qué preguntar, no sabe qué decidir. Solo sabe
+  cumplir un contrato o gritar.
+- **El orquestador** (en `src/lib/orchestrator.ts` y
+  `src/stores/orchestrator.ts` de Substance) es el cerebro que decide.
+  Clasifica la tarea, delega al modelo adecuado, documenta, escala al
+  humano cuando duda. Habla con SEED, no al revés.
+- **RLRC** (Reasoning Local Refiner Core) es la filosofía de por qué
+  las decisiones se toman así. La constitución por encima del código.
+- **Substance** es la casa donde todo esto vive. La personalidad,
+  la UX, el shell Tauri. El chasis, no el motor.
+
+Las cuatro capas no se mezclan. SEED no sabe del orquestador. El
+orquestador no sabe de RLRC. RLRC no sabe de Substance. Cada capa
+es reemplazable por otra que cumpla el mismo contrato.
+
+---
+
+## 8. Procedencia
+
+SEED no salió de un análisis de mercado. Salió de una práctica: destilar
+residuos recombinados hasta que tengan forma. Esa práctica tiene raíces
+en una corriente de pensamiento que va de la teoría de redes a la poesía
+post-nocilla, pero **la influencia no es académica, es vivida**: una
+biblioteca pública en el barrio del Retiro, una conversación con un
+amigo ingeniero de sistemas embebidos sobre memory walls y NPUs, una
+sesión a las 11 de la noche con un agente que opina.
+
+El método es "construyes primero, lees después, y cuando lees confirmas
+que no estás solo". El residuo no es desecho, es material. Lo ya hecho
+no es desecho: es materia prima.
+
+---
+
+## 9. Criterios de éxito (medibles, no aspiracionales)
+
+"Si SEED tiene éxito, ¿qué se cumple?" — esta pregunta tiene respuestas
+medibles, no marketing.
+
+1. `npx tsx --test tests/` corre 24 tests sin red, sin modelos reales,
+   en menos de 5 segundos. **Medible**: ratio pass/total. **Hoy**: 24/24.
+2. `Seed.auto({ policy: "private" })` con un dispositivo sin local
+   devuelve excepción, no fallback a nube. **Medible**: el test verifica
+   el error exacto.
+3. `completeJSON()` con un esquema conocido y `maxRepairs: 2` resuelve
+   el 95% de los casos en un dataset de prueba. **Medible**: ratio
+   contratos_cumplidos / total.
+4. El header de cada archivo dice la verdad sobre su tamaño y propósito.
+   **Medible**: grep en `src/lib/seed.ts` y `src/lib/seed-project.ts`.
+5. El `CHANGELOG.md` documenta cada cambio con honestidad (no "major
+   improvements" sino "fix: X, add: Y, breaking: Z"). **Medible**: leer
+   el último commit.
+
+**Lo que NO son criterios de éxito**: estrellas en GitHub, presencia en
+Hacker News, partnerships, revenue, número de usuarios. Esas son
+consecuencias, no causas. Si la substance está, lo demás llega. Si no,
+no.
+
+---
+
+## 10. La línea que importa
+
+El header de `src/lib/seed.ts` dice:
+
+```
+* (c) depadualab — MIT. Hecho de residuo recombinado, como todo lo bueno.
+```
+
+Esa línea no es retórica. Es la declaración de método. Si algún día
+publicas el código, esa línea es la que cuenta qué es SEED antes de
+cualquier documentación. No la toques, no la mejores, no la
+profesionalices. Es la firma.
+
+---
+
+(c) depadualab — MIT. Hecho de residuo recombinado, como todo lo bueno.

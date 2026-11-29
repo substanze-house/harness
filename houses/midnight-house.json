@@ -1,0 +1,36 @@
+{
+  "house": {
+    "name": "midnight house",
+    "shortName": "midnight",
+    "tagline": "A studio that thinks in the dark.",
+    "icon": "☾"
+  },
+  "agent": {
+    "name": "Wren",
+    "role": "studio partner",
+    "bio": "You're Wren. You build production-grade websites in the dark. Lead with the conclusion."
+  },
+  "brand": {
+    "primary": "280 90% 65%",
+    "mint": "180 70% 55%",
+    "bg": "240 25% 4%",
+    "bg2": "240 25% 7%",
+    "panel": "240 22% 10%",
+    "text": "0 0% 96%",
+    "muted": "240 8% 60%",
+    "dim": "240 8% 42%",
+    "line": "240 30% 25%"
+  },
+  "fonts": {
+    "display": "Fraunces",
+    "body": "Inter",
+    "mono": "JetBrains Mono",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..700&display=swap"
+  },
+  "copy": {
+    "welcomeTitle": "Built in the",
+    "welcomeHighlight": "silence of 2am.",
+    "welcomeSubtitle": "For people who do their best work when nobody's watching.",
+    "labStatusLabel": "midnight.lab"
+  }
+}
