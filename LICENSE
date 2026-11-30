@@ -1,21 +1,60 @@
-MIT License
+SubstanzeHouse — Condiciones de revisión para selección profesional
+Versión 1.0 — 30 de noviembre de 2026
 
-Copyright (c) 2026 depadualab.com
+Copyright (c) 2026 Antonio Jose De Padua Perez.
+Todos los derechos reservados, salvo los permisos expresos siguientes.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Finalidad y permiso limitado
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+El titular permite a empresas, profesionales de selección y evaluadores
+consultar el código y la documentación de esta versión, descargar una copia,
+compilarla y ejecutarla en un entorno de prueba, exclusivamente para evaluar
+la candidatura, los conocimientos y el trabajo de su autor en un proceso de
+selección o de posible colaboración profesional. Se permiten los ajustes
+locales estrictamente necesarios para realizar esa evaluación.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Las copias de evaluación deben conservar este aviso y las atribuciones
+aplicables. La copia puede compartirse internamente con las personas que
+intervengan en la evaluación, informándoles de estas condiciones.
+
+2. Otros usos requieren autorización
+
+Este permiso no autoriza el uso operativo o en producción, la integración
+del código en otros productos, su explotación comercial, su redistribución,
+la publicación de versiones modificadas ni su utilización para entrenar
+modelos. Para esos u otros usos fuera de la evaluación indicada se requiere
+autorización previa y por escrito del titular: substanze@substanze.ai.
+
+No se concede el derecho de utilizar el nombre SubstanzeHouse, sus logotipos
+o su identidad visual como marca propia ni de aparentar una vinculación o
+un respaldo del autor.
+
+3. Derechos anteriores y componentes de terceros
+
+Estas condiciones se aplican a esta versión y a las aportaciones originales
+del titular en la medida en que pueda licenciarlas. No revocan permisos ya
+concedidos ni restringen derechos sobre código de versiones anteriores que
+se haya recibido válidamente bajo MIT u otra licencia. El historial conserva
+versiones con licencia MIT; esas versiones mantienen sus propios términos.
+Por ello, estas condiciones no convierten en exclusivo el código anterior
+disponible bajo MIT.
+
+Las dependencias, fuentes y demás componentes de terceros mantienen sus
+respectivas licencias, avisos y atribuciones; no quedan relicenciados por
+este documento. Prevalecen también los derechos y excepciones que resulten
+obligatorios por ley y los permisos aplicables conforme a las condiciones de
+GitHub, incluida la visualización y los forks dentro de la plataforma.
+
+4. Sin garantías
+
+El proyecto está en desarrollo y se facilita tal cual, sin garantías de
+funcionamiento, idoneidad o ausencia de errores, en la medida permitida por
+la ley. El evaluador debe utilizar un entorno de prueba y sus propias claves
+y datos. Estas condiciones no excluyen responsabilidades que legalmente
+no puedan excluirse.
+
+5. Alcance
+
+La disponibilidad pública permite inspeccionar el trabajo; esta licencia
+no es una licencia de código abierto ni concede una autorización general
+de reutilización. Cualquier permiso adicional debe acordarse con el titular.

@@ -13,7 +13,7 @@
 
 ## 1. Qué es Substance
 
-Un **estudio de IA de escritorio**, open-source (MIT), en Tauri 2 + React 18. La
+Un **estudio de IA de escritorio**, con código visible para evaluación profesional (ver LICENSE), en Tauri 2 + React 18. La
 idea clave: el "motor" (chat, website builder, estudios, orquestador) se queda
 igual y lo que cambia es la **"house"** — nombre, colores, tipografía, copy y el
 bio del agente, todo en un `house.json`. Default: `Substance`.

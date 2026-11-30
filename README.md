@@ -54,4 +54,10 @@ React · TypeScript · Tauri · Rust. La identidad conserva los fondos azul oscu
 
 [substanze.ai](https://substanze.ai) · [Perfil de Substanze House](https://github.com/substanze-house)
 
-Se conserva la licencia y la atribución del código de origen en [LICENSE](LICENSE).
+## Licencia y autoría
+
+Copyright © 2026 Antonio Jose De Padua Perez. Construido por su autor con ayuda de herramientas de IA.
+
+Esta versión permite a empresas y evaluadores consultar, descargar, compilar y probar el proyecto para valorar una candidatura o posible colaboración profesional. Otros usos requieren autorización previa por escrito: substanze@substanze.ai. Consulta las condiciones completas en [LICENSE](LICENSE).
+
+El repositorio es visible públicamente para facilitar la evaluación; las condiciones actuales no son una licencia de código abierto. **El historial contiene versiones bajo MIT: sus permisos no se revocan y el código de esas versiones sigue sujeto a MIT.** Las licencias de dependencias y otros componentes de terceros también se conservan.

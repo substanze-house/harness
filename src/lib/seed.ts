@@ -25,7 +25,7 @@ import { ProviderRequestError } from './provider-error';
  *   const seed = await Seed.auto();                       // descubre y elige
  *   const r = await seed.complete({ messages: [...] });   // streaming incluido
  *
- * (c) depadualab — MIT. Hecho de residuo recombinado, como todo lo bueno.
+ * (c) 2026 Antonio Jose De Padua Perez. Condiciones de revisión en LICENSE.
  */
 
 /* ================================================================== */

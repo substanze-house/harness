@@ -43,7 +43,7 @@ Opción clonada (recomendada, te da `git pull` para actualizar):
 
 ```bash
 # En el VPS
-git clone https://github.com/depadualab/minimax-house.git
+git clone https://github.com/substanze-house/harness.git
 cd minimax-house/mavis-desktop
 ```
 

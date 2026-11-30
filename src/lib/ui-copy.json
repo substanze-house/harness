@@ -1167,14 +1167,6 @@
     "Ver en GitHub",
     "View on GitHub"
   ],
-  "Licencia MIT · v0.1.0 · 2026": [
-    "Licencia MIT · v0.1.0 · 2026",
-    "MIT License · v0.1.0 · 2026"
-  ],
-  "MIT License · v0.1.0 · 2026": [
-    "Licencia MIT · v0.1.0 · 2026",
-    "MIT License · v0.1.0 · 2026"
-  ],
   "El Despacho": [
     "El Despacho",
     "The Office"
@@ -5651,14 +5643,6 @@
     "Créditos",
     "Credits"
   ],
-  "Código abierto bajo licencia MIT. Personaliza tu espacio y conserva la atribución original.": [
-    "Código abierto bajo licencia MIT. Personaliza tu espacio y conserva la atribución original.",
-    "Open source under the MIT license. Customize your workspace and retain the original attribution."
-  ],
-  "Open source under the MIT license. Customize your workspace and retain the original attribution.": [
-    "Código abierto bajo licencia MIT. Personaliza tu espacio y conserva la atribución original.",
-    "Open source under the MIT license. Customize your workspace and retain the original attribution."
-  ],
   "Bienvenido a SUBSTANZE. Tu estudio de inteligencia artificial para dar forma a tus ideas.": [
     "Bienvenido a SUBSTANZE. Tu estudio de inteligencia artificial para dar forma a tus ideas.",
     "Welcome to SUBSTANZE. Your AI studio for bringing ideas to life."
@@ -7870,5 +7854,13 @@
   "Additional chat engine · llama.cpp": [
     "Motor adicional para el chat · llama.cpp",
     "Additional chat engine · llama.cpp"
+  ],
+  "Revisión profesional · v0.1.0 · 2026": [
+    "Revisión profesional · v0.1.0 · 2026",
+    "Professional evaluation · v0.1.0 · 2026"
+  ],
+  "Professional evaluation · v0.1.0 · 2026": [
+    "Revisión profesional · v0.1.0 · 2026",
+    "Professional evaluation · v0.1.0 · 2026"
   ]
 }

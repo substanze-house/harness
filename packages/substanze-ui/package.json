@@ -4,7 +4,7 @@
   "private": true,
   "description": "Sistema de diseño compartido de SUBSTANZE (tokens + movimiento + componentes base).",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../../LICENSE",
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",

@@ -44,4 +44,4 @@ If you want to add a feature, fix a bug, or improve the engine itself — open a
 
 ## License
 
-MIT. You keep ownership of your house, you keep credit. We just want a directory of cool ones.
+This version is available for recruitment and professional evaluation under the root LICENSE. Other uses require written permission from Antonio Jose De Padua Perez. Third-party components and earlier valid license grants retain their terms. Please contact substanze@substanze.ai before proposing contributions; no transfer of your rights is implied.

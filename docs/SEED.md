@@ -4,7 +4,7 @@
 > en dispositivos de cualquier tamaño — sobre los cimientos que ya existen.
 
 `src/lib/seed.ts` (núcleo, v0.2.0) · `src/lib/seed-project.ts` (proyectos, v0.1.0)
-· tests en `tests/` · MIT
+· tests en `tests/` · condiciones de revisión en `LICENSE`
 
 ---
 
@@ -181,4 +181,4 @@ mapearlo, indexarlo, y que cada mensaje del chat lleve `projectCard` + `contextB
 
 ---
 
-*Hecho de residuo recombinado, como todo lo bueno. — depadualab, agosto 2026*
+*Hecho de residuo recombinado, como todo lo bueno. — SubstanzeHouse, agosto 2026*

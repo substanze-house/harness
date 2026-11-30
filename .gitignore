@@ -10,10 +10,10 @@ src-tauri/target/
 src-tauri/Cargo.lock
 src-tauri/gen/schemas/
 
-# Local inference engine binaries (669M of ggml/cuda runtime — not source)
+# Local inference engine binaries (669M of ggml/cuda runtime â€” not source)
 engine/
 
-# Screenshots (large PNGs used by README — regenerate via scripts/screenshot*.mjs)
+# Screenshots (large PNGs used by README â€” regenerate via scripts/screenshot*.mjs)
 screenshots/
 
 # Environment & secrets
@@ -47,7 +47,7 @@ src-tauri/WixTools/
 # Plugin caches (if any)
 .claude/
 
-# Descriptores del motor: los escribe el auto-tuner con rutas locales de cada máquina
+# Descriptores del motor: los escribe el auto-tuner con rutas locales de cada mÃ¡quina
 # (el *.example.json documenta el formato)
 descriptors/*.json
 !descriptors/*.example.json
@@ -66,7 +66,7 @@ node_modules/
 __pycache__/
 **/target/
 engine/
-models/
+/models/
 .local/
 *.db
 *.sqlite*

@@ -137,7 +137,7 @@ haciendo de todo.
   es OpenAI-compatible. Los demás quedan para traductores externos.
 - NO es un RAG mágico. `ProjectMemory` es memoria local con chunking
   y coseno. No hace re-ranking, ni query expansion, ni graphRAG.
-- NO es un producto comercial. Es lab, MIT, sin empresa, sin pricing,
+- NO es un producto comercial. Es lab, sujeto a LICENSE, sin empresa, sin pricing,
   sin premium tier. Si quieres algo así, fork.
 - NO es una demo con benchmark de marketing. Si un número no se puede
   medir en local, no se publica.
@@ -246,7 +246,7 @@ no.
 El header de `src/lib/seed.ts` dice:
 
 ```
-* (c) depadualab — MIT. Hecho de residuo recombinado, como todo lo bueno.
+* (c) 2026 Antonio Jose De Padua Perez. Condiciones de revisión en LICENSE.
 ```
 
 Esa línea no es retórica. Es la declaración de método. Si algún día
@@ -256,4 +256,4 @@ profesionalices. Es la firma.
 
 ---
 
-(c) depadualab — MIT. Hecho de residuo recombinado, como todo lo bueno.
+(c) 2026 Antonio Jose De Padua Perez. Condiciones de revisión en LICENSE.

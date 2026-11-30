@@ -1,4 +1,4 @@
-/** Nombre de producto único. Nada de Mavis, Depadua ni DepaduaLab. */
+/** Nombre de producto único. Nada de Mavis, Depadua ni SubstanzeHouse. */
 export const APP_NAME = "Substanze House";
 
 /** Paleta de comandos (Ctrl+K). */

@@ -539,7 +539,7 @@ export function SettingsView() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">{lang === "es" ? ui("Licencia") : ui("License")}</span>
-                    <Badge variant="outline">MIT</Badge>
+                    <Badge variant="outline">{lang === "es" ? "Revisión profesional" : "Professional evaluation"}</Badge>
                   </div>
                 </div>
                 <Separator />
@@ -554,13 +554,13 @@ export function SettingsView() {
               </CardContent>
             </Card>
 
-            {/* Credit + open source — bilingual */}
+            {/* Authorship and evaluation terms — bilingual */}
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{ui("Créditos")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <p className="text-txt-muted">{ui('Diseñado y desarrollado por')}{' '}<a href="https://depadualab.com" target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">DepaduaLab.com</a>. {ui('Código abierto bajo licencia MIT. Personaliza tu espacio y conserva la atribución original.')}</p>
+                <p className="text-txt-muted">{ui('Diseñado y desarrollado por')}{' '}<a href="https://substanze.ai" target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:underline">Antonio Jose De Padua Perez</a>. {lang === 'es' ? 'Código disponible para revisión profesional. Otros usos requieren autorización; consulta LICENSE en GitHub.' : 'Code available for professional evaluation. Other uses require permission; see LICENSE on GitHub.'}</p>
 
 
                 <Separator />
@@ -568,7 +568,7 @@ export function SettingsView() {
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="default" size="sm" className="gap-1.5">
                     <a
-                      href="https://github.com/depadualab/minimax-house"
+                      href="https://github.com/substanze-house/harness"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -579,11 +579,11 @@ export function SettingsView() {
                   </Button>
                   <Button asChild variant="outline" size="sm" className="gap-1.5">
                     <a
-                      href="https://depadualab.com"
+                      href="https://substanze.ai"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      DepaduaLab.com
+                      Antonio Jose De Padua Perez
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   </Button>

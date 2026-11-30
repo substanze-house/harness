@@ -66,5 +66,6 @@
     "onlyBuiltDependencies": [
       "esbuild"
     ]
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }

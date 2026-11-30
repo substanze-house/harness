@@ -21,7 +21,7 @@ RUN pnpm build
 # ---- Stage 2: serve ----
 FROM nginx:alpine
 LABEL org.opencontainers.image.title="Substance" \
-      org.opencontainers.image.source="https://github.com/depadualab/minimax-house"
+      org.opencontainers.image.source="https://github.com/substanze-house/harness"
 
 # nginx config with the SPA fallback
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf

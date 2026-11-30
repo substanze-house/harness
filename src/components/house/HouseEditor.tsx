@@ -316,7 +316,7 @@ export function HouseEditor() {
             {t("house.share.desc")}
           </p>
           <a
-            href="https://github.com/depadualab/minimax-house#make-your-own-house"
+            href="https://github.com/substanze-house/harness"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-brand-400 hover:underline text-xs font-mono"

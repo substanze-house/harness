@@ -141,12 +141,12 @@ export function StatusBar() {
         <span className="text-txt-dim">v0.1.0</span>
         <span className="text-txt-dim/60">·</span>
         <a
-          href="https://depadualab.com"
+          href="https://substanze.ai"
           target="_blank"
           rel="noopener noreferrer"
           className="text-txt-dim hover:text-brand-400 transition-colors"
         >
-          by depadualab.com
+          by SubstanzeHouse
         </a>
         {!aiConfigured && (
           <>

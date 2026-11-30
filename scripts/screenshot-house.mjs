@@ -30,7 +30,7 @@ const minimaxHouse = {
   house: {
     name: "Substance",
     shortName: "minimax",
-    tagline: "An open-source AI studio. Make it your own.",
+    tagline: "An AI workspace for focused work.",
     icon: "▲",
   },
   brand: {
@@ -53,10 +53,10 @@ const minimaxHouse = {
   },
 };
 
-const depadualabHouse = {
+const substanzeHouse = {
   house: {
-    name: "depadualab · lab",
-    shortName: "depadualab",
+    name: "SubstanzeHouse · lab",
+    shortName: "SubstanzeHouse",
     tagline: "AI privada en tu infraestructura.",
     icon: "◐",
   },
@@ -133,9 +133,9 @@ await page.waitForTimeout(1000);
 await page.screenshot({ path: `${OUT}/18-house-editor.png` });
 console.log("✓ 18-house-editor");
 
-// 3. Apply depadualab house
-await page.evaluate(init(depadualabHouse));
-await capture("/", "19-depadualab-house");
+// 3. Apply SubstanzeHouse house
+await page.evaluate(init(substanzeHouse));
+await capture("/", "19-SubstanzeHouse-house");
 
 // 4. Apply midnight house
 await page.evaluate(init(midnightHouse));
