@@ -12,7 +12,8 @@ Estudio de IA de escritorio en desarrollo, creado por Antonio Jose De Padua Pere
 - Borradores independientes por conversación y un compositor con controles al pie.
 - Robot cian como identidad del producto y compañero del chat.
 - Gestos ligados al estado del chat: curiosidad al escribir, pensamiento mientras espera, boca animada al recibir texto, sonrisa al terminar y confusión ante errores.
-- Vista previa de expresiones desde **Gestos**, sincronizada con el robot central.
+- Vista previa de expresiones desde **Gestos**, junto al área de escritura.
+- Bienvenida sin recuadro ni robot central, con el nombre SubstanzeHouse ampliado.
 - Temas claro y oscuro, incluida la barra nativa de Windows. Las animaciones respetan la preferencia de movimiento reducido.
 - Lectura de respuestas con Markdown, tablas, bloques de código, copia y seguimiento de la respuesta.
 

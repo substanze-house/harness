@@ -34,9 +34,9 @@ body{font-family:Inter,system-ui,sans-serif}.workspace-shell :is(input,textarea,
 
 /* Chat identity and bottom-aligned composition controls. */
 .workbench .depadua-chat{font-family:Inter,'Segoe UI',system-ui,sans-serif}
-.workbench .chat-welcome{padding:32px 48px;min-width:min(440px,100%)}
+.workbench .chat-welcome{padding:20px 24px;min-width:0;max-width:100%;background:none;border:0;border-radius:0;transform:translateY(-40px)}
 .workbench .chat-welcome-mark{margin-bottom:18px}
-.workbench .chat-welcome h2{font-family:Inter,'Segoe UI',system-ui,sans-serif;font-weight:760;font-size:clamp(30px,3.1vw,52px);letter-spacing:-.045em;line-height:1.15;margin:0}
+.workbench .chat-welcome h2{font-family:Inter,'Segoe UI',system-ui,sans-serif;font-weight:760;font-size:clamp(60px,6.2vw,104px);letter-spacing:-.045em;line-height:1.05;margin:0}
 .workbench .chat-welcome-badge{display:inline-flex;align-items:center;justify-content:center;margin:20px 0 0;padding:8px 14px;border:1px solid var(--ws-line);border-radius:6px;background:var(--ws-surface);color:var(--ws-text);font:650 12px/1.4 Inter,'Segoe UI',sans-serif;letter-spacing:.075em;text-transform:uppercase}
 .workbench .chat-welcome .chat-welcome-tagline{margin:14px 0 0;font:550 14px/1.6 Inter,'Segoe UI',sans-serif;letter-spacing:.015em;color:var(--ws-muted)}
 .workbench .chat-composer-card{display:flex;flex-direction:column;container-type:inline-size;container-name:chat-composer;padding:18px 14px 0;border-radius:12px}
@@ -60,8 +60,9 @@ body{font-family:Inter,system-ui,sans-serif}.workspace-shell :is(input,textarea,
   .workbench .composer-model-chip{max-width:calc(100% - 75px)}
 }
 @media(max-width:640px){
-  .workbench .chat-welcome{padding:26px 20px;min-width:0;max-width:100%}
-  .workbench .chat-welcome h2{font-size:clamp(24px,6.7vw,32px)}
+  .workbench .workbench-empty-stage{padding-inline:8px}
+  .workbench .chat-welcome{padding:16px 8px;min-width:0;max-width:100%;transform:translateY(-20px)}
+  .workbench .chat-welcome h2{font-size:clamp(48px,13.4vw,64px)}
   .workbench .chat-welcome-badge{font-size:10px;letter-spacing:.055em;padding:7px 10px;margin-top:16px}
   .workbench .chat-welcome .chat-welcome-tagline{font-size:12px}
   .workbench .chat-composer-card{padding:14px 10px 0}

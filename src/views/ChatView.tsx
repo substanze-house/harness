@@ -99,7 +99,7 @@ export function ChatView() {
   const current = conversations.find((c) => c.id === activeId) ?? conversations[0];
   const messages = current?.messages ?? [];
   const robotMood = useChatRobotMood(messages, current?.id, !!input.trim());
-  const { preview: robotPreview, shown: robotShownMood, setPreview: setRobotPreview } = useRobotPreview(robotMood, current?.id);
+  const { preview: robotPreview, setPreview: setRobotPreview } = useRobotPreview(robotMood, current?.id);
   const selectedModel = current?.model ?? defaultModel;
   const agentPresets = useAgents((s) => s.agents);
   const defaultAgentId = useAgents((s) => s.activeId);
@@ -377,7 +377,7 @@ export function ChatView() {
   return <div className="depadua-chat" data-empty={empty} data-density={chatDensity} data-width={chatWidth} data-robot-mood={robotMood}>
     {!empty && <ScrollArea className="chat-transcript" ref={scrollRef}><div className="chat-messages"><div className="space-y-8">{messages.map((m,i)=><MessageRow key={m.id} message={m} isLast={i===messages.length-1} showTimestamps={showTimestamps} author={assistantAuthor} robotMood={i===messages.length-1 ? robotMood : 'idle'}/>)}</div></div></ScrollArea>}
     {showLatest && <button className="chat-return-latest" type="button" onClick={() => {followResponse.current=true;setShowLatest(false);const el=scrollRef.current;const viewport=el?.querySelector<HTMLElement>('[data-radix-scroll-area-viewport]')??el;viewport?.scrollTo({top:viewport.scrollHeight,behavior:'auto'});}}>{ui('Ver última respuesta')}</button>}
-    {empty && <div className="workbench-empty-stage"><div className="chat-welcome"><span className="chat-welcome-mark"><BrandMark width={120} height={104} mood={robotShownMood} animated/></span><h2>SubstanzeHouse</h2><p className="chat-welcome-badge">Harness Comprehensive</p><p className="chat-welcome-tagline">Never Lost Context</p></div></div>}
+    {empty && <div className="workbench-empty-stage"><div className="chat-welcome"><h2>Substanze<wbr/>House</h2><p className="chat-welcome-badge">Harness Comprehensive</p><p className="chat-welcome-tagline">Never Lost Context</p></div></div>}
     <section className="chat-dock" aria-label={ui("Escribir un mensaje")}>
       <ChatRobot key={current?.id ?? 'new'} mood={robotMood} lang={lang} preview={robotPreview} onPreviewChange={setRobotPreview}/>
             {needsSetup && (
