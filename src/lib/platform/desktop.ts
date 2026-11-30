@@ -18,6 +18,10 @@ export const desktopPlatform: Platform = {
 
   searchGithub: (query: string) => invoke<string>("search_github", { query }),
 
+  defaultChatFolder: () => invoke<ChatFolder | null>("default_chat_folder"),
+
+  setDefaultWorkflow: (enabled: boolean) => invoke<void>("set_default_workflow", { enabled }),
+
   startLocalOrchestrator: () => invoke<void>("start_local_orchestrator"),
   stopLocalOrchestrator: () => invoke<void>("stop_local_orchestrator"),
 

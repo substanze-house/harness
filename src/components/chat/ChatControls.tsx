@@ -3,10 +3,11 @@ import { useUiLanguage } from '@/lib/use-ui-language';
 import { type ReactNode, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { platform } from '@/lib/platform';
-import { ChevronDown, FolderOpen, ShieldCheck, Users, SlidersHorizontal, Bot, Github } from 'lucide-react';
+import { ChevronDown, FolderOpen, ShieldCheck, Users, SlidersHorizontal, Bot, Github, Cpu } from 'lucide-react';
 import { useAgents } from '@/stores/agents';
 import { Input } from '@/components/ui/input';
-import { describeSelection } from '@/lib/model-selection';
+import { describeSelection, providerChoices } from '@/lib/model-selection';
+import { allModels, isAutomaticModel, PROVIDERS } from '@/lib/model-catalog';
 import { useConnectionHealth, selectionHealth } from '@/stores/connection-health';
 import { useChat, type Conversation } from '@/stores/chat';
 import { useSettings } from '@/stores/settings';
@@ -30,6 +31,11 @@ export function ChatControls({conversation,model,running,leading,actions}: {conv
   const [ghBusy,setGhBusy]=useState(false);
   const [effortParam,setEffortParam]=useState<'reasoning'|'reasoning_effort'>('reasoning_effort');
   const [effortLevels,setEffortLevels]=useState<string[]>([]);
+  const [modelOpen,setModelOpen]=useState(false);
+  const [modelQuery,setModelQuery]=useState('');
+  const configuredProviders = new Set(providerChoices().filter(p=>p.configured).map(p=>p.id));
+  const availableModels = allModels(settings.customModels).filter(m=>!isAutomaticModel(m) && (configuredProviders.has(m.provider) || m.id.startsWith('connection-')));
+  const visibleModels = availableModels.filter(m=>`${m.label} ${m.modelId} ${PROVIDERS[m.provider]?.label ?? ''}`.toLowerCase().includes(modelQuery.trim().toLowerCase()));
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
   const levels=findModel(model,settings.customModels)?.reasoning?.supportedEfforts ?? [];
   const effort=levels.includes(conversation?.reasoningEffort??'')?conversation!.reasoningEffort!:'default';
@@ -62,17 +68,30 @@ export function ChatControls({conversation,model,running,leading,actions}: {conv
         <button className="composer-icon" type="button" aria-label={ui("Carpetas y conexión")} title={folders.length?`${folders.length} carpetas autorizadas`:ui('Elegir carpetas de Windows')} disabled={running} onClick={()=>setPanel('folders')}><FolderOpen size={16}/>{folders.length>0&&<span className="folder-count">{folders.length}</span>}</button>
       </div>
       <div className="composer-trailing">
-        <ModelPicker compact label={ui("Modelo del chat")} value={model} disabled={running} onChange={next=>{if(conversation){useChat.getState().setConversationModel(conversation.id,next);if(!(findModel(next,useSettings.getState().customModels)?.reasoning?.supportedEfforts??[]).includes(conversation.reasoningEffort??''))update({reasoningEffort:'default'});}else settings.setDefaultModel(next);}}/>
+        <ModelPicker compact showTrigger={false} open={modelOpen} onOpenChange={setModelOpen} label={ui("Modelo del chat")} value={model} disabled={running} onChange={next=>{if(conversation){useChat.getState().setConversationModel(conversation.id,next);if(!(findModel(next,useSettings.getState().customModels)?.reasoning?.supportedEfforts??[]).includes(conversation.reasoningEffort??''))update({reasoningEffort:'default'});}else settings.setDefaultModel(next);}}/>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild><button type="button" className="composer-options" disabled={running} aria-label={ui("Opciones del modelo")} title={ui("Esfuerzo y colaboración")}><span>{ui(effortNames[effort]??effort)}</span>{conversation?.collaboration?<Users size={15}/>:<SlidersHorizontal size={14}/>}<ChevronDown size={12}/></button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><button type="button" className="composer-model-chip" disabled={running} aria-label={ui("Modelo y esfuerzo")} title={ui("Modelo, esfuerzo y opciones del chat")}><Cpu size={14}/><span className="chip-model">{describeSelection(model).provider} · {describeSelection(model).modelName}</span><span className="chip-effort">{ui(effortNames[effort]??effort)}</span>{conversation?.collaboration?<Users size={14}/>:null}<ChevronDown size={12}/></button></DropdownMenuTrigger>
           <DropdownMenuContent className="composer-menu" align="end" side="top" sideOffset={12}>
+            <DropdownMenuLabel>{ui("Modelo")}</DropdownMenuLabel>
+            <div className="px-2 pb-1"><Input value={modelQuery} onChange={e=>setModelQuery(e.target.value)} onKeyDown={e=>e.stopPropagation()} placeholder={ui("Buscar modelo…")} aria-label={ui("Buscar modelo")} className="h-8 text-xs"/></div>
+            <div className="max-h-56 overflow-y-auto">
+              {visibleModels.slice(0,40).map(m=><DropdownMenuItem key={m.id} onSelect={()=>{if(conversation){useChat.getState().setConversationModel(conversation.id,m.id);if(!(findModel(m.id,useSettings.getState().customModels)?.reasoning?.supportedEfforts??[]).includes(conversation.reasoningEffort??''))update({reasoningEffort:'default'});}else settings.setDefaultModel(m.id);}}><span className="flex-1 truncate">{m.label}</span><span className="text-xs text-muted-foreground">{PROVIDERS[m.provider]?.label ?? m.provider}</span></DropdownMenuItem>)}
+              {!visibleModels.length&&<p className="composer-menu-note">{ui("No hay modelos configurados. Conecta un proveedor en Ajustes.")}</p>}
+            </div>
+            <DropdownMenuItem onSelect={()=>setModelOpen(true)}>{ui("Configurar proveedores y modelos…")}</DropdownMenuItem>
+            <DropdownMenuSeparator/>
+            <DropdownMenuLabel>{ui("Esfuerzo")}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={effort} onValueChange={value=>update({reasoningEffort:value})}><DropdownMenuRadioItem value="default">{ui("Predeterminado")}</DropdownMenuRadioItem>{levels.map(level=><DropdownMenuRadioItem key={level} value={level}>{ui(effortNames[level]??level)}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>
+            {!levels.length&&<p className="composer-menu-note">{ui("Este modelo no declara niveles de esfuerzo.")}</p>}
+            <DropdownMenuItem onSelect={()=>{const e=findModel(model,settings.customModels);setEffortParam(e?.reasoning?.parameter??'reasoning_effort');setEffortLevels(e?.reasoning?.supportedEfforts??[]);setPanel('effort');}}>{levels.length?ui("Editar escala de esfuerzo…"):ui("Declarar escala de esfuerzo…")}</DropdownMenuItem>
+            <DropdownMenuSeparator/>
             <DropdownMenuLabel>{ui("Opciones del chat")}</DropdownMenuLabel>
-            <DropdownMenuSub><DropdownMenuSubTrigger>{ui("Esfuerzo")}<span className="ml-auto text-muted-foreground text-xs">{ui(effortNames[effort]??effort)}</span></DropdownMenuSubTrigger><DropdownMenuSubContent className="composer-menu"><DropdownMenuRadioGroup value={effort} onValueChange={value=>update({reasoningEffort:value})}><DropdownMenuRadioItem value="default">{ui("Predeterminado")}</DropdownMenuRadioItem>{levels.map(level=><DropdownMenuRadioItem key={level} value={level}>{ui(effortNames[level]??level)}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>{!levels.length&&<p className="composer-menu-note">{ui("Este modelo no declara niveles de esfuerzo.")}</p>}<DropdownMenuItem onSelect={()=>{const e=findModel(model,settings.customModels);setEffortParam(e?.reasoning?.parameter??'reasoning_effort');setEffortLevels(e?.reasoning?.supportedEfforts??[]);setPanel('effort');}}>{levels.length?ui("Editar escala de esfuerzo…"):ui("Declarar escala de esfuerzo…")}</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub>
             <DropdownMenuCheckboxItem checked={conversation?.collaboration??false} onCheckedChange={value=>update({collaboration:value})} onSelect={e=>e.preventDefault()}>{ui("Colaboración entre agentes")}</DropdownMenuCheckboxItem>
             {conversation?.collaboration&&<DropdownMenuItem onSelect={()=>setPanel('review')}>{ui("Elegir modelo del revisor…")}</DropdownMenuItem>}
             <p className="composer-menu-note">{ui("La colaboración coordina propuesta, revisión y respuesta. Puede aumentar el coste.")}</p>
+            <DropdownMenuLabel>{ui("Modo de conversación")}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={settings.chatPersona} onValueChange={value=>settings.setChatPersona(value as 'default'|'codeMode')}><DropdownMenuRadioItem value="default">{ui("General")}</DropdownMenuRadioItem><DropdownMenuRadioItem value="codeMode">{ui("Programación")}</DropdownMenuRadioItem></DropdownMenuRadioGroup>
             <DropdownMenuSeparator/>
-            <DropdownMenuSub><DropdownMenuSubTrigger>{ui("Modo de conversación")}</DropdownMenuSubTrigger><DropdownMenuSubContent className="composer-menu"><DropdownMenuRadioGroup value={settings.chatPersona} onValueChange={value=>settings.setChatPersona(value as 'default'|'codeMode')}><DropdownMenuRadioItem value="default">{ui("General")}</DropdownMenuRadioItem><DropdownMenuRadioItem value="codeMode">{ui("Programación")}</DropdownMenuRadioItem></DropdownMenuRadioGroup></DropdownMenuSubContent></DropdownMenuSub>
             <DropdownMenuItem onSelect={()=>setPanel('folders')}>{ui("Carpetas y permisos…")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -83,7 +102,7 @@ export function ChatControls({conversation,model,running,leading,actions}: {conv
     {health.status==='error'&&<p role="alert" className="composer-error">{ui(health.message)}</p>}
     {error&&<p role="alert" className="composer-error">{ui(error)}</p>}
     <Dialog open={panel!==null} onOpenChange={open=>{if(!open)setPanel(null);}}><DialogContent className="workspace-dialog max-w-lg max-h-[85vh] overflow-y-auto"><DialogHeader><DialogTitle>{panel==='folders'?ui('Carpetas y permisos'):panel==='review'?ui('Colaboración entre agentes'):panel==='github'?ui('Buscar en GitHub'):panel==='effort'?ui('Escala de esfuerzo'):ui('Conexión del modelo')}</DialogTitle><DialogDescription>{panel==='folders'?ui('Tú eliges a qué carpetas de Windows puede acceder este chat.'):panel==='review'?ui('El equipo prepara una propuesta, la revisa y redacta la respuesta.'):panel==='github'?ui('Busca repositorios públicos con la API de GitHub, sin clave. Los resultados incluyen enlaces.'):panel==='effort'?ui('El modelo que elijas solo ofrecerá los niveles que declares aquí.'):ui('Comprueba el proveedor y el modelo exactos de esta conversación.')}</DialogDescription></DialogHeader>
-      {panel==='folders'&&<div className="space-y-4 text-sm"><Button variant="outline" disabled={running||busy||!native} onClick={()=>void chooseFolders()}>{ui("Elegir carpetas de Windows…")}</Button>{!native&&<p className="text-muted-foreground">{ui("La selección de carpetas está disponible en la app instalada.")}</p>}{!folders.length&&<p className="text-muted-foreground">{ui("Sin carpetas autorizadas: el agente no puede leer ni modificar archivos de tu equipo.")}</p>}{folders.map((folder,i)=><div key={folder.id} className="flex items-center gap-2 rounded-lg border p-3"><span className="flex-1 break-all text-xs">{ui("Carpeta")} {i+1}: {folder.path}</span><Button size="sm" variant="ghost" disabled={running||busy} onClick={async()=>{try{await platform.revokeChatFolder(folder.id);update({folders:folders.filter(f=>f.id!==folder.id)});}catch(e){setError(String(e));}}}>{ui("Quitar")}</Button></div>)}<p className="text-xs text-muted-foreground leading-relaxed">{ui("Solo lectura permite consultar archivos. Escritura permite crearlos y modificarlos. Acceso completo añade el borrado de archivos con confirmación, dentro de las carpetas elegidas. Los archivos leídos podrán enviarse al proveedor. Tras reiniciar la app, vuelve a elegir las carpetas.")}</p></div>}
+      {panel==='folders'&&<div className="space-y-4 text-sm"><Button variant="outline" disabled={running||busy||!native} onClick={()=>void chooseFolders()}>{ui("Elegir carpetas de Windows…")}</Button>{!native&&<p className="text-muted-foreground">{ui("La selección de carpetas está disponible en la app instalada.")}</p>}{!folders.length&&<p className="text-muted-foreground">{ui("Sin carpetas autorizadas: el agente no puede leer ni modificar archivos de tu equipo.")}</p>}{folders.map((folder,i)=><div key={folder.id} className="flex items-center gap-2 rounded-lg border p-3"><span className="flex-1 break-all text-xs">{ui("Carpeta")} {i+1}: {folder.path}</span><Button size="sm" variant="ghost" disabled={running||busy} onClick={async()=>{try{await platform.revokeChatFolder(folder.id);update({folders:folders.filter(f=>f.id!==folder.id)});}catch(e){setError(String(e));}}}>{ui("Quitar")}</Button></div>)}<p className="text-xs text-muted-foreground leading-relaxed">{ui("Solo lectura permite consultar archivos. Escritura permite crearlos y modificarlos. Acceso completo añade el borrado de archivos con confirmación, dentro de las carpetas elegidas. Los archivos leídos podrán enviarse al proveedor. Las carpetas autorizadas se conservan entre sesiones; revócalas cuando quieras.")}</p></div>}
       {panel==='review'&&<div className="space-y-4"><ModelPicker label={ui("Modelo del revisor")} value={conversation?.collaboratorModel||model} disabled={running} onChange={next=>update({collaboratorModel:next})}/><p className="text-xs text-muted-foreground">{ui("El revisor usa el mismo modelo del chat hasta que elijas otro. Si es distinto, utiliza su esfuerzo predeterminado. La colaboración realiza varias peticiones.")}</p></div>}
       {panel==='connection'&&<ModelConnectionStatus model={model} disabled={running}/>}
       {panel==='effort'&&<div className="space-y-4">

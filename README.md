@@ -1,235 +1,56 @@
-# Substance
+# SubstanzeHouse
 
-> An open-source AI studio you can download, fork, and make your own. Pick a name, pick a color, pick a vibe — same engine, your house.
+**Comprehensive Harness · Never Lost Context**
 
-Built by [depadualab.com](https://depadualab.com) as the default house. Yours can be anything.
+Estudio de IA de escritorio en desarrollo, creado por Antonio Jose De Padua Perez. Reúne conversación, herramientas, agentes, archivos y proveedores de modelos en un mismo espacio de trabajo.
 
-![Welcome](screenshots/01-welcome.png)
+![Chat de SubstanzeHouse](docs/images/robot-chat.webp)
 
----
+## La interfaz actual
 
-## What is a "house"?
+- Espacio de trabajo con pestañas, sesiones, proyectos y búsqueda.
+- Borradores independientes por conversación y un compositor con controles al pie.
+- Robot cian como identidad del producto y compañero del chat.
+- Gestos ligados al estado del chat: curiosidad al escribir, pensamiento mientras espera, boca animada al recibir texto, sonrisa al terminar y confusión ante errores.
+- Vista previa de expresiones desde **Gestos**, sincronizada con el robot central.
+- Temas claro y oscuro, incluida la barra nativa de Windows. Las animaciones respetan la preferencia de movimiento reducido.
+- Lectura de respuestas con Markdown, tablas, bloques de código, copia y seguimiento de la respuesta.
 
-A **house** is the personality layer of the app. It controls:
+![Vista previa de los gestos](docs/images/robot-gestures.webp)
 
-- **Identity** — name, icon, tagline
-- **Brand** — colors, accent, backgrounds
-- **Typography** — display, body, mono (any Google Font)
-- **Copy** — headlines, welcome message
-- **Agent** — name, role, system-prompt bio
+Las capturas proceden de la aplicación con un perfil vacío de demostración. No contienen conversaciones personales ni respuestas inventadas.
 
-The **engine stays the same**: streaming chat, website builder with live preview, 7-skill audit system, image / video / audio studios, file library, settings. What changes is the vibe.
+## Capacidades
 
-**Default house: `Substance`** — the one in this repo.
-**Other houses are forks.** Ship your own. Share the JSON.
+El chat permite seleccionar proveedores y modelos, adjuntar archivos y trabajar con carpetas autorizadas. La aplicación incorpora espacios para sitios web, imágenes, vídeo, audio y archivos, además de un orquestador local. Cada capacidad requiere su configuración y un motor o proveedor compatible. La presencia de un espacio en la interfaz no implica que todos sus flujos estén terminados.
 
----
+El robot representa estados de la interfaz; no interpreta emociones ni cambia las respuestas del modelo. Los detalles de los proveedores y el orquestador se documentan en [docs/MODEL-PROVIDERS.md](docs/MODEL-PROVIDERS.md) y [docs/LOCAL-ORCHESTRATOR.md](docs/LOCAL-ORCHESTRATOR.md).
 
-## Features
+## Desarrollo
 
-- 💬 **Chat** — streaming M3 with tool use, file context, markdown
-- 🌐 **Website Builder** — brief wizard, file tree, code editor, live preview, AI site editor, one-click deploy
-- 🛠 **Impeccable skill** — runs 6 audits (a11y, perf, responsive, seo, content, brand) and gives a 0-100 score with file:line issues
-- 🖼 **Image Studio** · 🎬 **Video Studio** · 🎵 **Audio Studio** · 📁 **Files** · ⚙️ **Settings**
-- 🏠 **House editor** — live customization in Settings → House, export to `house.json`
-- 🟢 **Lab status panel** — sidebar ticker: model, queue, sync, live deploys, tokens
-- 📡 **Live system log** — synthetic stream of build / deploy / fs events
+Requiere Node.js, Rust y los requisitos de compilación de Tauri para el sistema operativo.
 
----
-
-## Quick start
-
-### Windows
-
-Prereqs: Node 20+, Rust (https://rustup.rs), pnpm (`npm i -g pnpm`)
-
-```powershell
-git clone https://github.com/depadualab/minimax-house.git
-cd minimax-house
+```sh
+git clone https://github.com/substanze-house/harness.git
+cd harness
 pnpm install
-pnpm tauri:dev          # dev mode
-pnpm tauri:build        # production .msi + nsis .exe
+pnpm dev
 ```
 
-Installer ends up at:
-- `src-tauri/target/release/bundle/msi/Substance_0.1.0_x64_en-US.msi`
-- `src-tauri/target/release/bundle/nsis/Substance_0.1.0_x64-setup.exe`
+Aplicación de escritorio:
 
-### macOS / Linux
-
-Same commands. Tauri picks up the host target. The binary comes out at `src-tauri/target/release/bundle/`.
-
----
-
-## Make your own house
-
-### Option 1: live editor (no fork needed)
-
-1. Open the app → **Settings → House**
-2. Change name, colors, fonts, copy, agent
-3. **Download** → `house.json`
-4. Share it. Anyone can drop it in their install.
-
-### Option 2: fork and bake in
-
-1. Fork this repo
-2. Edit the default `house` in `src/lib/house.ts`
-3. (Optional) Replace the favicon, the brand icon, the system log entries — anything in `src/`
-4. (Optional) Add a `house.json` file with your own preset
-5. Build, ship, name it whatever
-
-### Option 3: minimal patch
-
-Open `src/lib/house.ts`, change `DEFAULT_HOUSE` to whatever you want, rebuild. Five minutes to a different app:
-
-```ts
-export const DEFAULT_HOUSE: HouseConfig = {
-  house: {
-    name: "your house",
-    icon: "✦",
-    tagline: "An AI studio you made yourself.",
-  },
-  brand: {
-    primary: "16 90% 55%",   // ← your accent
-    mint:    "45 100% 60%",
-    bg:      "240 30% 6%",
-    text:    "0 0% 98%",
-    ...
-  },
-  fonts: {
-    display: "Bricolage Grotesque",
-    body:    "Inter",
-    mono:    "JetBrains Mono",
-    googleFontsUrl: "https://fonts.googleapis.com/css2?family=..."
-  },
-  copy: {
-    welcomeTitle: "Your AI studio",
-    welcomeHighlight: "made your way.",
-    welcomeSubtitle: "Your tagline here.",
-  },
-  agent: {
-    name: "your-agent",
-    role: "studio partner",
-    bio: "You're... (your custom system prompt here)",
-  },
-};
+```sh
+pnpm tauri:dev
+pnpm build
+pnpm tauri:build
 ```
 
----
+Los instaladores se generan en `src-tauri/target/release/bundle`. Las claves y configuraciones locales no se incluyen en el repositorio. El ejecutable de Windows se llama `substanze-house.exe`.
 
-## Architecture
+## Código y diseño
 
-```
-src/
-├── components/
-│   ├── ui/                  # shadcn primitives
-│   ├── layout/              # Sidebar, TopBar, StatusBar
-│   ├── chat/                # message bubble / markdown
-│   ├── website-builder/     # ProjectDetail, NewProjectDialog, SkillsPanel
-│   └── house/               # HouseEditor (customization)
-├── views/                   # top-level pages
-├── stores/                  # Zustand: chat, projects, settings, house
-├── lib/                     # ai-client, prompts, skills, house
-└── App.tsx                  # router
+React · TypeScript · Tauri · Rust. La identidad conserva los fondos azul oscuro, el acento cian y la tipografía Inter. El símbolo está en [public/brand/robot-icon.svg](public/brand/robot-icon.svg); la versión animada vive en `src/components/BrandMark.tsx`. El estado y la vista previa se coordinan en `src/components/chat/ChatRobot.tsx`.
 
-src-tauri/                   # Tauri 2 shell
-├── tauri.conf.json
-└── capabilities/
-```
+[substanze.ai](https://substanze.ai) · [Perfil de Substanze House](https://github.com/substanze-house)
 
-**House config flow:**
-
-1. `house.json` (or `DEFAULT_HOUSE` in `src/lib/house.ts`)
-2. Loaded into the `useHouse` Zustand store on startup
-3. `applyHouse()` writes CSS custom properties on `:root`
-4. Every Tailwind class that uses `hsl(var(--primary))` etc. updates live
-
-**Skill system** (`src/lib/skills.ts`):
-
-- 6 individual audits: accessibility, performance, responsive, seo, content, brand
-- 1 master: `impeccable` — runs all 6, returns the worst score + unified report
-- All audits are real checks against the project files (line numbers included)
-- Score = 100 - (errors × 18 + warns × 8 + info × 2)
-
----
-
-## Stack
-
-- **Tauri 2.1** — native shell, ~10MB binary
-- **React 18.3** + **TypeScript 5.6**
-- **Vite 6**
-- **Tailwind 3.4** + shadcn/ui
-- **Zustand 5** with localStorage persistence
-- **React Router 6**
-- **Radix UI** primitives
-- **lucide-react** icons
-- **Framer Motion** for micro-interactions
-
----
-
-## API integration
-
-The app talks to any OpenAI-compatible endpoint. Default: `https://api.MiniMax.com/v1`.
-
-- Streaming responses (SSE)
-- Tool calls for file edits
-- Demo mode (rich canned responses) when no key is set
-
-Add your key in **Settings → API keys**.
-
-### Local models with Ollama
-
-Ollama is first-class. No API key, no data leaves your machine.
-
-1. Install: https://ollama.com/download
-2. Run: `ollama serve` (in another terminal)
-3. In the app, **Settings → API keys → Local · Ollama** → click **Pull** on any model you want
-4. Click **Use** — done
-
-Recommended starter models:
-
-| Model | Size | Best for |
-|---|---|---|
-| `llama3.2:3b` | 2.0 GB | general, fast on any laptop |
-| `qwen2.5-coder:7b` | 4.7 GB | code |
-| `deepseek-r1:8b` | 4.9 GB | reasoning / thinking |
-| `mistral-small:24b` | 14 GB | multilingual, balanced |
-| `llava:13b` | 8.0 GB | vision (image + text) |
-
-The app talks to Ollama at `http://localhost:11434/v1` (standard OpenAI-compatible path). You don't need to type the URL anywhere.
-
----
-
-## Community houses
-
-People are making houses. If you ship one, open a PR to add it here:
-
-- `Substance` (default) — black + white + violet, diamond mark
-- `your-house` — your brand, your colors, your voice
-
----
-
-## Why open source
-
-Three reasons:
-
-1. **Houses are personal.** What I want from an AI studio is different from what you want. A config file is the cheapest way to let a thousand flowers bloom.
-2. **Visibility is a feature.** The lab gets seen by the people who build their own house on top of it. If you ship a house, the lab rides along.
-3. **Code ages better in the open.** Bugs, audits, ideas — better with a community.
-
----
-
-## License
-
-MIT. Do whatever you want. Attribution appreciated but not required.
-
-If you ship a house, tag `@depadualab` — we want to see what you make.
-
----
-
-## Credits
-
-- **Concept + build:** [depadualab.com](https://depadualab.com)
-- **M3 / MiniMax API:** MiniMax
-- **Default house vibe:** depadualab.com design language
-- **Engine:** open-source (Tauri, React, Tailwind, shadcn/ui)
+Se conserva la licencia y la atribución del código de origen en [LICENSE](LICENSE).

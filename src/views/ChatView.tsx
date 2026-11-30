@@ -1,6 +1,7 @@
 import { uiText as ui } from '@/lib/ui-locale';
 import { useWorkspaceUI } from '@/stores/workspace-ui';
-import { BrandMark } from '@/components/BrandMark';
+import { BrandMark, type RobotMood } from '@/components/BrandMark';
+import { ChatRobot, messageRobotMood, useChatRobotMood, useRobotPreview } from '@/components/chat/ChatRobot';
 import { useUiLanguage } from '@/lib/use-ui-language';
 import { providerMessageForDisplay } from '@/lib/provider-error';
 import { ChatControls } from '@/components/chat/ChatControls';
@@ -97,6 +98,8 @@ export function ChatView() {
 
   const current = conversations.find((c) => c.id === activeId) ?? conversations[0];
   const messages = current?.messages ?? [];
+  const robotMood = useChatRobotMood(messages, current?.id, !!input.trim());
+  const { preview: robotPreview, shown: robotShownMood, setPreview: setRobotPreview } = useRobotPreview(robotMood, current?.id);
   const selectedModel = current?.model ?? defaultModel;
   const agentPresets = useAgents((s) => s.agents);
   const defaultAgentId = useAgents((s) => s.activeId);
@@ -371,11 +374,12 @@ export function ChatView() {
   ];
 
   const empty = messages.length === 0;
-  return <div className="depadua-chat" data-empty={empty} data-density={chatDensity} data-width={chatWidth}>
-    {!empty && <ScrollArea className="chat-transcript" ref={scrollRef}><div className="chat-messages"><div className="space-y-8">{messages.map((m,i)=><MessageRow key={m.id} message={m} isLast={i===messages.length-1} showTimestamps={showTimestamps} author={assistantAuthor}/>)}</div></div></ScrollArea>}
+  return <div className="depadua-chat" data-empty={empty} data-density={chatDensity} data-width={chatWidth} data-robot-mood={robotMood}>
+    {!empty && <ScrollArea className="chat-transcript" ref={scrollRef}><div className="chat-messages"><div className="space-y-8">{messages.map((m,i)=><MessageRow key={m.id} message={m} isLast={i===messages.length-1} showTimestamps={showTimestamps} author={assistantAuthor} robotMood={i===messages.length-1 ? robotMood : 'idle'}/>)}</div></div></ScrollArea>}
     {showLatest && <button className="chat-return-latest" type="button" onClick={() => {followResponse.current=true;setShowLatest(false);const el=scrollRef.current;const viewport=el?.querySelector<HTMLElement>('[data-radix-scroll-area-viewport]')??el;viewport?.scrollTo({top:viewport.scrollHeight,behavior:'auto'});}}>{ui('Ver última respuesta')}</button>}
-    {empty && <div className="workbench-empty-stage"><div className="chat-welcome"><span className="chat-welcome-mark"><BrandMark width={34} height={34}/></span><p className="chat-welcome-kicker">SUBSTANZE / {lang === 'es' ? 'Tu estudio de IA' : 'Your AI studio'}</p><h2>{lang === 'es' ? 'Dale forma a tu próxima idea.' : 'Give your next idea a shape.'}</h2><p className="chat-welcome-tagline">{lang === 'es' ? 'Tu criterio. Tus modelos. Un espacio para crear.' : 'Your direction. Your models. A space to create.'}</p></div></div>}
+    {empty && <div className="workbench-empty-stage"><div className="chat-welcome"><span className="chat-welcome-mark"><BrandMark width={120} height={104} mood={robotShownMood} animated/></span><h2>SubstanzeHouse</h2><p className="chat-welcome-badge">Harness Comprehensive</p><p className="chat-welcome-tagline">Never Lost Context</p></div></div>}
     <section className="chat-dock" aria-label={ui("Escribir un mensaje")}>
+      <ChatRobot key={current?.id ?? 'new'} mood={robotMood} lang={lang} preview={robotPreview} onPreviewChange={setRobotPreview}/>
             {needsSetup && (
         <div className="chat-setup">
           <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 flex items-start gap-3">
@@ -514,11 +518,13 @@ export function MessageRow({
   isLast,
   showTimestamps,
   author,
+  robotMood,
 }: {
   message: ChatMessage;
   isLast: boolean;
   showTimestamps: boolean;
   author?: string;
+  robotMood?: RobotMood;
 }) {
   useUiLanguage();
   const t = useT();
@@ -542,7 +548,7 @@ export function MessageRow({
         isUser ? "flex-row-reverse" : "flex-row"
       )}
     >
-      <Avatar className="h-7 w-7 shrink-0 mt-1">
+      {!isUser ? <BrandMark className="chat-robot-avatar" mood={robotMood ?? messageRobotMood(message)} animated={isLast}/> : <Avatar className="h-7 w-7 shrink-0 mt-1">
         <AvatarFallback
           className={cn(
             "text-xs",
@@ -551,9 +557,9 @@ export function MessageRow({
               : "bg-brand-500 text-white"
           )}
         >
-          {isUser ? "L" : "M"}
+          L
         </AvatarFallback>
-      </Avatar>
+      </Avatar>}
 
       <div className={cn("flex-1 min-w-0", isUser && "flex flex-col items-end")}>
         <div data-message-heading className="flex items-center gap-2 mb-1">

@@ -46,6 +46,12 @@ export interface Platform {
   /** Búsqueda de repositorios en GitHub (sin clave). */
   searchGithub(query: string): Promise<string>;
 
+  /** Carpeta de trabajo por defecto (workflow) si el host la ofrece. */
+  defaultChatFolder(): Promise<ChatFolder | null>;
+
+  /** Activa/desactiva la carpeta workflow por defecto en el host. */
+  setDefaultWorkflow(enabled: boolean): Promise<void>;
+
   /** Motor local reservado (solo desktop; en web lo gestiona el servidor). */
   startLocalOrchestrator(): Promise<void>;
   stopLocalOrchestrator(): Promise<void>;

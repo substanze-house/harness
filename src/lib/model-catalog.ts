@@ -31,6 +31,11 @@ export type ProviderId =
   | "together"
   | "qwen"
   | "glm"
+  | "fireworks"
+  | "deepinfra"
+  | "cerebras"
+  | "nebius"
+  | "scaleway"
   | "substanze"
   | "contexto"
   | "lmstudio"
@@ -202,6 +207,41 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
     baseUrl: "https://api.z.ai/api/paas/v4",
     wireProtocol: "openai",
     keyField: "glm",
+  },
+  fireworks: {
+    id: "fireworks",
+    label: "Fireworks AI",
+    baseUrl: "https://api.fireworks.ai/inference/v1",
+    wireProtocol: "openai",
+    keyField: "fireworks",
+  },
+  deepinfra: {
+    id: "deepinfra",
+    label: "DeepInfra",
+    baseUrl: "https://api.deepinfra.com/v1/openai",
+    wireProtocol: "openai",
+    keyField: "deepinfra",
+  },
+  cerebras: {
+    id: "cerebras",
+    label: "Cerebras",
+    baseUrl: "https://api.cerebras.ai/v1",
+    wireProtocol: "openai",
+    keyField: "cerebras",
+  },
+  nebius: {
+    id: "nebius",
+    label: "Nebius AI Studio",
+    baseUrl: "https://api.studio.nebius.com/v1",
+    wireProtocol: "openai",
+    keyField: "nebius",
+  },
+  scaleway: {
+    id: "scaleway",
+    label: "Scaleway (UE)",
+    baseUrl: "https://api.scaleway.ai/v1",
+    wireProtocol: "openai",
+    keyField: "scaleway",
   },
   substanze: {
     id: "substanze",

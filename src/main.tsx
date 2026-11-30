@@ -11,6 +11,7 @@ import "./styles/workspace-studios.css";
 import "./styles/studio-direction.css";
 import "./styles/workbench.css";
 import "./styles/umbral.css";
+import "./styles/robot.css";
 import { Toaster } from "sonner";
 import { useHouse } from "@/stores/house";
 import { useSettings } from "@/stores/settings";

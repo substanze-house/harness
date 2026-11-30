@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useSettings } from "@/stores/settings";
 import { useHouse } from "@/stores/house";
 import { applyHouse } from "@/lib/house";
+import { isTauri } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 
 /**
  * ThemeProvider — el glue que falta entre el store de settings y el DOM.
@@ -20,30 +22,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const house = useHouse((s) => s.house);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const prefersDark =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-    const isDark = theme === "dark" || (theme === "system" && prefersDark);
-
-    root.classList.toggle("dark", isDark);
-    root.style.colorScheme = isDark ? "dark" : "light";
-    // Las vars del house dependen de si .dark está puesto → re-aplicar.
-    applyHouse(house);
-  }, [theme, house]);
-
-  // Reaccionar a cambios del sistema si el theme es "system".
-  useEffect(() => {
-    if (theme !== "system") return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = () => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => {
+      const isDark = theme === 'dark' || (theme === 'system' && media.matches);
       const root = document.documentElement;
-      root.classList.toggle("dark", mq.matches);
-      root.style.colorScheme = mq.matches ? "dark" : "light";
+      root.classList.toggle('dark', isDark);
+      root.style.colorScheme = isDark ? 'dark' : 'light';
       applyHouse(house);
+      // CSS does not theme Windows' native caption or its window buttons.
+      if (isTauri()) {
+        void getCurrentWindow().setTheme(isDark ? 'dark' : 'light').catch(error => {
+          console.warn('No se pudo sincronizar el tema de la ventana.', error);
+        });
+      }
     };
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+    applyTheme();
+    if (theme !== 'system') return;
+    media.addEventListener('change', applyTheme);
+    return () => media.removeEventListener('change', applyTheme);
   }, [theme, house]);
 
   return <>{children}</>;

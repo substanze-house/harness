@@ -32,6 +32,8 @@ export const webPlatform: Platform = {
   runShell: () => pending("La ejecución de comandos"),
   searchWeb: () => pending("La búsqueda web"),
   searchGithub: () => pending("La búsqueda en GitHub"),
+  defaultChatFolder: async () => null,
+  setDefaultWorkflow: async () => {},
 
   startLocalOrchestrator: () => pending("El motor local"),
   stopLocalOrchestrator: () => pending("El motor local"),

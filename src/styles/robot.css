@@ -1,0 +1,36 @@
+/* The approved robot, animated only where the chat explicitly opts in. */
+.robot-mark{display:inline-block;vertical-align:middle;overflow:visible;flex-shrink:0}
+.robot-frame,.robot-eye,.robot-pupil,.robot-mouth-open{transform-box:fill-box;transform-origin:center}
+.robot-happy-eyes,.robot-brow,.robot-mouth-open,.robot-frown{display:none}
+.robot-mark[data-mood=curious] .robot-frame{transform:rotate(-7deg)}
+.robot-mark[data-mood=curious] .robot-pupil{transform:translate(2px,-3px)}
+.robot-mark[data-mood=thinking] .robot-pupil{transform:translate(3px,-5px)}
+.robot-mark[data-mood=thinking] .robot-brow,.robot-mark[data-mood=confused] .robot-brow{display:block}
+.robot-mark:is([data-mood=thinking],[data-mood=confused]) .robot-smile{display:none}
+.robot-mark:is([data-mood=thinking],[data-mood=confused]) .robot-frown{display:block}
+.robot-mark[data-mood=happy] .robot-eye .robot-pupil{display:none}
+.robot-mark[data-mood=happy] .robot-happy-eyes{display:block}
+.robot-mark:is([data-mood=speaking],[data-mood=surprised]) .robot-smile{display:none}
+.robot-mark:is([data-mood=speaking],[data-mood=surprised]) .robot-mouth-open{display:block}
+.robot-mark[data-mood=surprised] .robot-pupil{transform:scale(.72)}
+.robot-mark[data-mood=confused] .robot-frame{transform:rotate(6deg)}
+.robot-mark[data-mood=confused] .robot-eye-left{transform:scaleY(.48)}
+.robot-mark[data-animated=true]:not([data-mood=happy]):not([data-mood=confused]) .robot-eye{animation:robot-blink 6.8s infinite}
+.robot-mark[data-animated=true][data-mood=thinking] .robot-frame{animation:robot-think 2.8s ease-in-out infinite}
+.robot-mark[data-animated=true][data-mood=speaking] .robot-mouth-open{animation:robot-talk .7s ease-in-out infinite alternate}
+.robot-mark[data-animated=true][data-mood=happy] .robot-frame{animation:robot-greet .8s ease-in-out 2}
+@keyframes robot-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@keyframes robot-think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes robot-talk{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@keyframes robot-greet{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
+.workbench .chat-robot-companion{display:flex;align-items:center;gap:10px;min-height:48px;margin:0 4px 8px;color:var(--ws-muted);position:relative;z-index:4}
+.chat-robot-label{font:500 12px/1.5 Inter,system-ui,sans-serif;min-width:0;overflow-wrap:anywhere}
+.chat-robot-gestures{margin-left:auto;position:relative;flex-shrink:0}
+.chat-robot-gestures>button{font:500 11px Inter,system-ui,sans-serif;border:1px solid var(--ws-line);border-radius:6px;padding:7px 10px;min-height:32px;color:var(--ws-muted);background:var(--ws-bg)}
+.chat-robot-gestures>button:hover{color:var(--ws-text);background:var(--ws-hover)}
+.chat-robot-gestures>button:disabled{opacity:.45;cursor:default}
+.chat-robot-picker{position:absolute;bottom:calc(100% + 10px);right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(330px,calc(100vw - 100px));padding:10px;background:var(--ws-surface);border:1px solid var(--ws-line);border-radius:10px;box-shadow:0 8px 30px #0004}
+.chat-robot-picker>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:75px;padding:10px 4px;border-radius:6px;font:500 10px/1.4 Inter,sans-serif;color:var(--ws-muted)}
+.chat-robot-picker>button:hover,.chat-robot-picker>button[aria-pressed=true]{background:var(--ws-hover);color:var(--ws-text)}
+.workbench .chat-message>.chat-robot-avatar{display:block;width:32px;height:32px;margin-top:4px;flex-shrink:0}
+@media(prefers-reduced-motion:reduce){.robot-mark *{animation:none!important;transition:none!important}}

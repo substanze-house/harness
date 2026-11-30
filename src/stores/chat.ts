@@ -3,6 +3,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { uid } from "@/lib/utils";
 import { STORAGE_KEYS } from "@/lib/persist";
+import { platform } from "@/lib/platform";
+import { useSettings } from "@/stores/settings";
 
 export type MessageRole = "user" | "assistant" | "system";
 export type MessageStatus = "pending" | "streaming" | "complete" | "error";
@@ -85,6 +87,16 @@ export const useChat = create<ChatState>()(
         const conv = seedConversation();
         if (model) conv.model = model;
         set((s) => ({ conversations: [conv, ...s.conversations], activeId: conv.id }));
+        if (!useSettings.getState().defaultWorkflowFolder) return conv.id;
+        // Carpeta de trabajo por defecto (workflow) para el chat nuevo.
+        void platform.defaultChatFolder().then((folder) => {
+          if (!folder) return;
+          set((s) => ({
+            conversations: s.conversations.map((c) => c.id === conv.id && !c.folders?.length
+              ? { ...c, folders: [{ ...folder, path: folder.path.replace(/^\\\\\?\\/, "") }], permissionMode: c.permissionMode && c.permissionMode !== "read-only" ? c.permissionMode : "workspace-write", updatedAt: Date.now() }
+              : c),
+          }));
+        }).catch(() => {});
         return conv.id;
       },
       setActive: (id) => set({ activeId: id }),
@@ -152,9 +164,8 @@ export const useChat = create<ChatState>()(
     }),
     {
       name: STORAGE_KEYS.chat,
-      partialize: state => ({ ...state, conversations: state.conversations.map(c => ({ ...c, folders: [] })) }),
+      // Las carpetas se conservan: el host persiste los permisos (chat-folders.json).
       onRehydrateStorage: () => (state) => {
-        if (state) state.conversations = state.conversations.map(c => ({ ...c, folders: [] }));
         if (state && state.conversations.length === 0) {
           const conv = seedConversation();
           state.conversations = [conv];

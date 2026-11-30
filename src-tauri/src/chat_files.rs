@@ -1,15 +1,108 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, fs, path::{Component, Path, PathBuf}, sync::{Mutex, atomic::{AtomicU64, Ordering}}};
+use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
-#[derive(Clone, Copy, Deserialize, Serialize, PartialEq)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "kebab-case")]
 pub enum Permission { ReadOnly, WorkspaceWrite, Full }
 
 #[derive(Clone)]
 struct ApprovedFolder { root: PathBuf, permission: Permission }
+
+/// Carpeta autorizada tal como se guarda en disco (id estable entre sesiones).
+#[derive(Serialize, Deserialize)]
+struct StoredGrant { id: String, path: String, permission: Permission }
+
 #[derive(Default)]
-pub struct FolderRegistry { roots: Mutex<HashMap<String, ApprovedFolder>> }
+pub struct FolderRegistry {
+    roots: Mutex<HashMap<String, ApprovedFolder>>,
+    file: Mutex<Option<PathBuf>>,
+}
+
+const DEFAULT_WORKFLOW_ID: &str = "folder-default-workflow";
+
+/// Carpeta de trabajo por defecto: `C:\SubstanzeHouse\workflow` si existe el
+/// workspace; si no, dentro de los datos locales de la app.
+fn default_workflow_dir(app: &tauri::AppHandle) -> PathBuf {
+    let workspace = PathBuf::from("C:/SubstanzeHouse");
+    let base = if workspace.is_dir() {
+        workspace
+    } else {
+        app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir())
+    };
+    base.join("workflow")
+}
+
+fn workflow_flag_path(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path().app_local_data_dir().ok().map(|dir| dir.join("chat-workflow.json"))
+}
+
+/// ¿Está activada la carpeta workflow por defecto? (por defecto, sí).
+fn workflow_enabled(app: &tauri::AppHandle) -> bool {
+    workflow_flag_path(app)
+        .and_then(|path| fs::read_to_string(path).ok())
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text.trim_start_matches('\u{feff}')).ok())
+        .and_then(|value| value.get("enabled").and_then(|v| v.as_bool()))
+        .unwrap_or(true)
+}
+
+/// Crea la carpeta workflow y la autoriza con permiso de escritura.
+fn ensure_default_workflow(app: &tauri::AppHandle, registry: &FolderRegistry) {
+    let dir = default_workflow_dir(app);
+    if fs::create_dir_all(&dir).is_err() { return; }
+    let Ok(root) = fs::canonicalize(&dir) else { return };
+    if let Ok(mut roots) = registry.roots.lock() {
+        if !roots.values().any(|folder| folder.root == root) {
+            roots.insert(DEFAULT_WORKFLOW_ID.into(), ApprovedFolder { root, permission: Permission::WorkspaceWrite });
+            registry.save(&roots);
+        }
+    }
+}
+
+impl FolderRegistry {
+    /// Carga las carpetas autorizadas que sobrevivieron a la sesión anterior y
+    /// garantiza la carpeta `workflow` por defecto.
+    pub fn load(app: &tauri::AppHandle) -> Self {
+        let file = app.path().app_local_data_dir().ok().map(|dir| dir.join("chat-folders.json"));
+        let registry = Self::load_from(file);
+        if workflow_enabled(app) {
+            ensure_default_workflow(app, &registry);
+        }
+        registry
+    }
+
+    fn load_from(file: Option<PathBuf>) -> Self {
+        let mut roots = HashMap::new();
+        if let Some(path) = file.as_ref() {
+            if let Ok(text) = fs::read_to_string(path) {
+                let text = text.trim_start_matches('\u{feff}');
+                if let Ok(list) = serde_json::from_str::<Vec<StoredGrant>>(text) {
+                    for grant in list {
+                        let Ok(root) = fs::canonicalize(PathBuf::from(&grant.path)) else { continue };
+                        if root.is_dir() {
+                            roots.insert(grant.id, ApprovedFolder { root, permission: grant.permission });
+                        }
+                    }
+                }
+            }
+        }
+        Self { roots: Mutex::new(roots), file: Mutex::new(file) }
+    }
+
+    fn save(&self, roots: &HashMap<String, ApprovedFolder>) {
+        let Ok(file) = self.file.lock() else { return };
+        let Some(path) = file.as_ref() else { return };
+        let list: Vec<StoredGrant> = roots.iter().map(|(id, folder)| StoredGrant {
+            id: id.clone(),
+            path: folder.root.to_string_lossy().into(),
+            permission: folder.permission,
+        }).collect();
+        let Ok(text) = serde_json::to_string_pretty(&list) else { return };
+        if let Some(dir) = path.parent() { let _ = fs::create_dir_all(dir); }
+        let _ = fs::write(path, text);
+    }
+}
 #[derive(Serialize)]
 pub struct FolderGrant { id: String, name: String, path: String }
 #[derive(Deserialize)]
@@ -97,24 +190,59 @@ pub async fn choose_chat_folders(app: tauri::AppHandle, state: tauri::State<'_, 
         grants.push(FolderGrant { id: id.clone(), name: path.file_name().unwrap_or_default().to_string_lossy().into(), path: path.to_string_lossy().into() });
         roots.insert(id, ApprovedFolder { root, permission });
     }
+    state.save(&roots);
     Ok(grants)
 }
 
 #[tauri::command]
 pub fn set_chat_folder_permissions(state: tauri::State<'_, FolderRegistry>, ids: Vec<String>, permission: Permission) -> Result<(), String> {
     let mut roots = state.roots.lock().map_err(|_| "No se pudo cambiar el permiso.")?;
-    if ids.iter().any(|id| !roots.contains_key(id)) { return Err("Vuelve a seleccionar las carpetas tras reiniciar la app.".into()); }
+    if ids.iter().any(|id| !roots.contains_key(id)) { return Err("La carpeta ya no está disponible. Vuelve a seleccionarla.".into()); }
     for id in ids { if let Some(folder) = roots.get_mut(&id) { folder.permission = permission; } }
+    state.save(&roots);
     Ok(())
 }
 #[tauri::command]
 pub fn revoke_chat_folder(state: tauri::State<'_, FolderRegistry>, id: String) -> Result<(), String> {
-    state.roots.lock().map_err(|_| "No se pudo desvincular la carpeta.")?.remove(&id); Ok(())
+    let mut roots = state.roots.lock().map_err(|_| "No se pudo desvincular la carpeta.")?;
+    roots.remove(&id);
+    state.save(&roots);
+    Ok(())
 }
+#[tauri::command]
+pub fn set_default_workflow(app: tauri::AppHandle, state: tauri::State<'_, FolderRegistry>, enabled: bool) -> Result<(), String> {
+    if let Some(path) = workflow_flag_path(&app) {
+        if let Some(dir) = path.parent() { let _ = fs::create_dir_all(dir); }
+        let _ = fs::write(path, serde_json::json!({ "enabled": enabled }).to_string());
+    }
+    let mut roots = state.roots.lock().map_err(|_| "No se pudo cambiar el ajuste.")?;
+    if enabled {
+        let dir = default_workflow_dir(&app);
+        fs::create_dir_all(&dir).map_err(|_| "No se pudo crear la carpeta workflow.")?;
+        let root = fs::canonicalize(&dir).map_err(|_| "No se pudo abrir la carpeta workflow.")?;
+        roots.insert(DEFAULT_WORKFLOW_ID.into(), ApprovedFolder { root, permission: Permission::WorkspaceWrite });
+    } else {
+        roots.remove(DEFAULT_WORKFLOW_ID);
+    }
+    state.save(&roots);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn default_chat_folder(state: tauri::State<'_, FolderRegistry>) -> Option<FolderGrant> {
+    let roots = state.roots.lock().ok()?;
+    let folder = roots.get(DEFAULT_WORKFLOW_ID)?;
+    Some(FolderGrant {
+        id: DEFAULT_WORKFLOW_ID.into(),
+        name: "workflow".into(),
+        path: folder.root.to_string_lossy().into(),
+    })
+}
+
 #[tauri::command]
 pub fn chat_folder_action(state: tauri::State<'_, FolderRegistry>, id: String, action: FileAction) -> Result<String, String> {
     let roots = state.roots.lock().map_err(|_| "No se pudo acceder a la carpeta.")?;
-    let folder = roots.get(&id).ok_or("Vuelve a seleccionar esta carpeta tras reiniciar la app.")?;
+    let folder = roots.get(&id).ok_or("La carpeta ya no está disponible. Vuelve a seleccionarla.")?;
     apply_file_action(folder, action)
 }
 
@@ -144,6 +272,27 @@ mod tests {
             assert!(relative_path(&folder.root, path, true).is_err());
         }
         fs::remove_dir_all(folder.root).unwrap();
+    }
+    #[test] fn persists_and_restores_grants() {
+        let dir = std::env::temp_dir().join(format!("subst-cf-{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("chat-folders.json");
+        let root = dir.join("work");
+        fs::create_dir_all(&root).unwrap();
+        let canonical = fs::canonicalize(&root).unwrap();
+        let registry = FolderRegistry::load_from(Some(file.clone()));
+        {
+            let mut roots = registry.roots.lock().unwrap();
+            roots.insert("folder-1".into(), ApprovedFolder { root: canonical, permission: Permission::WorkspaceWrite });
+            registry.save(&roots);
+        }
+        assert!(file.exists());
+        let restored = FolderRegistry::load_from(Some(file));
+        let roots = restored.roots.lock().unwrap();
+        assert!(roots.contains_key("folder-1"));
+        assert_eq!(roots.get("folder-1").unwrap().permission, Permission::WorkspaceWrite);
+        drop(roots);
+        fs::remove_dir_all(dir).unwrap();
     }
 }
 

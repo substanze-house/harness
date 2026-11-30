@@ -25,3 +25,50 @@ body{font-family:Inter,system-ui,sans-serif}.workspace-shell :is(input,textarea,
 @media(max-width:700px){.workbench .chat-messages{padding:28px 20px 48px}.chat-code-viewport{font-size:12px}.chat-answer :is(h1,h2){margin-top:1.4em}.chat-answer p{margin-bottom:1em}}
 .chat-task-list{margin:0 0 24px;border:1px solid var(--ws-line);border-radius:8px;font:13px/1.6 Inter,sans-serif;color:var(--ws-muted);background:var(--ws-surface)}.chat-task-list summary{cursor:pointer;padding:10px 14px;min-height:40px}.chat-task-list summary>span{margin-left:8px;font:11px 'JetBrains Mono',monospace;color:#84bbfa}.chat-task-list ul{list-style:none;margin:0;padding:0 14px 12px}.chat-task-list li{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--ws-line)}.chat-task-list li>span{color:var(--ws-text)}.chat-task-list small{font-size:11px;color:var(--ws-muted);overflow-wrap:anywhere}.chat-copy-response{display:inline-flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;font-size:12px;color:var(--ws-muted)}.chat-copy-response:hover{background:var(--ws-hover);color:#84bbfa}
 .chat-return-latest{align-self:center;display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin:8px 0;padding:7px 14px;border:1px solid #47647b;border-radius:18px;background:var(--ws-surface);color:var(--ws-text);font-size:12px}.chat-return-latest:hover{border-color:#84bbfa;color:#84bbfa}:root:not(.dark){--destructive:211 75% 38%}:root:not(.dark) .chat-answer .chat-inline-code{color:#145685;background:#e4f0f8;border-color:#b7cbd9}:root:not(.dark) .chat-answer a{color:#215f9f}:root:not(.dark) .workspace-shell [class*="text-red-"],:root:not(.dark) .workspace-shell [class*="text-rose-"]{color:#215f9f}
+
+/* Organic bear identity, shared by the sidebar, home and chat. */
+.workbench .sidebar-brand{font-family:Inter,'Segoe UI',sans-serif;font-size:17px;font-weight:650;letter-spacing:-.035em}
+.workbench .sidebar-brand svg{width:34px;height:34px;flex-shrink:0}
+.workbench .chat-welcome-mark svg{width:120px;height:104px}
+.workbench .home-art-signature svg{width:44px;height:44px}
+
+/* Chat identity and bottom-aligned composition controls. */
+.workbench .depadua-chat{font-family:Inter,'Segoe UI',system-ui,sans-serif}
+.workbench .chat-welcome{padding:32px 48px;min-width:min(440px,100%)}
+.workbench .chat-welcome-mark{margin-bottom:18px}
+.workbench .chat-welcome h2{font-family:Inter,'Segoe UI',system-ui,sans-serif;font-weight:760;font-size:clamp(30px,3.1vw,52px);letter-spacing:-.045em;line-height:1.15;margin:0}
+.workbench .chat-welcome-badge{display:inline-flex;align-items:center;justify-content:center;margin:20px 0 0;padding:8px 14px;border:1px solid var(--ws-line);border-radius:6px;background:var(--ws-surface);color:var(--ws-text);font:650 12px/1.4 Inter,'Segoe UI',sans-serif;letter-spacing:.075em;text-transform:uppercase}
+.workbench .chat-welcome .chat-welcome-tagline{margin:14px 0 0;font:550 14px/1.6 Inter,'Segoe UI',sans-serif;letter-spacing:.015em;color:var(--ws-muted)}
+.workbench .chat-composer-card{display:flex;flex-direction:column;container-type:inline-size;container-name:chat-composer;padding:18px 14px 0;border-radius:12px}
+.workbench .depadua-chat[data-empty=true] .chat-draft,.workbench .chat-draft{min-height:90px;max-height:240px;padding:0 8px 12px;font:450 15px/1.75 Inter,'Segoe UI',sans-serif}
+.workbench .chat-controls{margin-top:12px}
+.workbench .composer-toolbar{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:nowrap;gap:10px;padding:0 0 10px}
+.workbench .composer-leading,.workbench .composer-trailing{display:flex;align-items:center;gap:5px;flex-basis:auto;width:auto;min-width:0}
+.workbench .composer-leading{flex:0 1 auto}
+.workbench .composer-trailing{flex:0 1 auto;justify-content:flex-end;margin-left:auto;max-width:48%;flex-wrap:nowrap}
+.workbench .composer-permission{max-width:132px;min-width:0}
+.workbench .composer-permission:last-of-type{max-width:102px}
+.workbench .composer-permission select{font:500 11px/1.5 Inter,'Segoe UI',sans-serif;text-overflow:ellipsis;min-width:0}
+.workbench .composer-icon{width:28px;height:30px}
+.workbench .composer-model-chip{min-width:0;max-width:260px;height:32px;font:550 12px/1.5 Inter,'Segoe UI',sans-serif;padding:0 5px;gap:5px}
+.workbench .composer-model-chip .chip-effort{font-size:10px}
+.workbench .composer-meta{padding:9px 4px 10px;font-size:9px}
+@container chat-composer (max-width:700px){
+  .workbench .composer-toolbar{flex-wrap:wrap;gap:6px}
+  .workbench .composer-leading,.workbench .composer-trailing{flex:0 0 100%;width:100%;max-width:100%}
+  .workbench .composer-trailing{justify-content:flex-end}
+  .workbench .composer-model-chip{max-width:calc(100% - 75px)}
+}
+@media(max-width:640px){
+  .workbench .chat-welcome{padding:26px 20px;min-width:0;max-width:100%}
+  .workbench .chat-welcome h2{font-size:clamp(24px,6.7vw,32px)}
+  .workbench .chat-welcome-badge{font-size:10px;letter-spacing:.055em;padding:7px 10px;margin-top:16px}
+  .workbench .chat-welcome .chat-welcome-tagline{font-size:12px}
+  .workbench .chat-composer-card{padding:14px 10px 0}
+  .workbench .depadua-chat[data-empty=true] .chat-draft,.workbench .chat-draft{min-height:76px;font-size:14px}
+  .workbench .composer-leading{gap:3px}
+  .workbench .composer-permission{max-width:calc((100% - 100px)/2)}
+  .workbench .composer-permission:last-of-type{max-width:calc((100% - 100px)/2)}
+  .workbench .composer-permission select{font-size:10px}
+  .workbench .composer-meta{font-size:8px}
+}

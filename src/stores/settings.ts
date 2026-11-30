@@ -1,4 +1,5 @@
 import { setUiLanguage } from '@/lib/ui-locale';
+import { platform } from '@/lib/platform';
 import { ORCHESTRATOR_MODEL } from "@/lib/model-catalog";
 import { validateConnection, type ProviderConnection } from "@/lib/provider-connections";
 import { create } from "zustand";
@@ -30,6 +31,11 @@ export interface ApiKeys {
   together?: string;
   qwen?: string;
   glm?: string;
+  fireworks?: string;
+  deepinfra?: string;
+  cerebras?: string;
+  nebius?: string;
+  scaleway?: string;
   substanze?: string;
   contexto?: string;
   custom?: string;
@@ -68,6 +74,8 @@ export interface SettingsState {
   /** Densidad y ancho del chat (adaptable por el usuario). */
   chatDensity: "compact" | "comfortable" | "spacious";
   chatWidth: "narrow" | "standard" | "wide" | "full";
+  /** Crear y autorizar la carpeta workflow por defecto al abrir la app. */
+  defaultWorkflowFolder: boolean;
   /** Clave de búsqueda web (Tavily). Vacía = sin búsqueda. */
   searchApiKey: string;
   setApiKey: (provider: keyof ApiKeys, value: string) => void;
@@ -87,6 +95,7 @@ export interface SettingsState {
   setAutoStartEngine: (v: boolean) => void;
   setChatDensity: (v: SettingsState["chatDensity"]) => void;
   setChatWidth: (v: SettingsState["chatWidth"]) => void;
+  setDefaultWorkflowFolder: (v: boolean) => void;
   setSearchApiKey: (v: string) => void;
 }
 
@@ -123,8 +132,13 @@ export const useSettings = create<SettingsState>()(
       autoStartEngine: false,
       chatDensity: "comfortable",
       chatWidth: "standard",
+      defaultWorkflowFolder: true,
       setChatDensity: (chatDensity) => set({ chatDensity }),
       setChatWidth: (chatWidth) => set({ chatWidth }),
+      setDefaultWorkflowFolder: (defaultWorkflowFolder) => {
+        set({ defaultWorkflowFolder });
+        void platform.setDefaultWorkflow(defaultWorkflowFolder);
+      },
       searchApiKey: "",
       setSearchApiKey: (searchApiKey) => set({ searchApiKey }),
       setApiKey: (provider, value) =>

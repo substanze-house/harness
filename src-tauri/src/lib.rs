@@ -205,7 +205,6 @@ async fn search_github(query: String) -> Result<String, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {    tauri::Builder::default()
-        .manage(chat_files::FolderRegistry::default())
         .manage(local_engine::LocalEngine::default())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
@@ -213,13 +212,15 @@ pub fn run() {    tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .setup(|app| {
+            // Carpetas autorizadas persistentes entre sesiones.
+            app.manage(chat_files::FolderRegistry::load(app.handle()));
             // get the main window and ensure it's focused on launch
             if let Some(win) = app.get_webview_window("main") {
                 let _ = win.set_focus();
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_app_info, greet, load_env_keys, fetch_text, run_shell, search_web, search_github, local_engine::start_local_orchestrator, local_engine::stop_local_orchestrator, chat_files::choose_chat_folders, chat_files::set_chat_folder_permissions, chat_files::revoke_chat_folder, chat_files::chat_folder_action])
+        .invoke_handler(tauri::generate_handler![get_app_info, greet, load_env_keys, fetch_text, run_shell, search_web, search_github, local_engine::start_local_orchestrator, local_engine::stop_local_orchestrator, chat_files::default_chat_folder, chat_files::set_default_workflow, chat_files::choose_chat_folders, chat_files::set_chat_folder_permissions, chat_files::revoke_chat_folder, chat_files::chat_folder_action])
         .build(tauri::generate_context!())
         .expect("error while building SUBSTANZE")
         .run(|app, event| { if matches!(event, tauri::RunEvent::Exit) { local_engine::stop_owned_engine(&app.state::<local_engine::LocalEngine>()); } });

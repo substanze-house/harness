@@ -19,6 +19,7 @@ import { useChat } from "@/stores/chat";
 import { useSettings } from "@/stores/settings";
 import { useEngine } from "@/stores/engine";
 import { startEngine } from "@/lib/engine-sidecar";
+import { platform } from "@/lib/platform";
 
 export default function App() {
   const lang = useUiLanguage();
@@ -37,6 +38,27 @@ export default function App() {
       setActive(conversations[0].id);
     }
   }, [conversations.length, activeId, createConversation, setActive, navigate]);
+
+  // Carpeta workflow por defecto: sincroniza el flag del host y la adjunta si procede.
+  useEffect(() => {
+    const enabled = useSettings.getState().defaultWorkflowFolder;
+    void platform.setDefaultWorkflow(enabled);
+    if (!enabled) return;
+    const state = useChat.getState();
+    const id = state.activeId ?? state.conversations[0]?.id;
+    if (!id) return;
+    const conv = state.conversations.find((c) => c.id === id);
+    if (!conv || conv.folders?.length) return;
+    void platform.defaultChatFolder().then((folder) => {
+      if (!folder) return;
+      const live = useChat.getState().conversations.find((c) => c.id === id);
+      if (!live || live.folders?.length) return;
+      useChat.getState().setConversationOptions(id, {
+        folders: [{ ...folder, path: folder.path.replace(/^\\\\\?\\/, "") }],
+        permissionMode: live.permissionMode && live.permissionMode !== "read-only" ? live.permissionMode : "workspace-write",
+      });
+    }).catch(() => {});
+  }, []);
 
   // Motor local (sidecar llama-server): arranque opt-in, no bloqueante.
   // Si no existe el modelo o el binario, queda "unavailable" silenciosamente.
