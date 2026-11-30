@@ -1,106 +1,39 @@
-import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { Check, Copy } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React,{Children,isValidElement,useState,type ReactNode} from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import {Prism as SyntaxHighlighter} from 'react-syntax-highlighter';
+import {oneDark} from 'react-syntax-highlighter/dist/esm/styles/prism';
+import {Check,Copy} from 'lucide-react';
 
-interface Props {
-  content: string;
-  isStreaming?: boolean;
-}
+interface Props {content:string;isStreaming?:boolean}
+const codeTheme={...oneDark,
+ 'comment':{color:'#8da4b9',fontStyle:'normal'},'prolog':{color:'#8da4b9'},
+ 'keyword':{color:'#82b5fa'},'property':{color:'#7dd3fc'},'tag':{color:'#7dd3fc'},
+ 'function':{color:'#7dd3fc'},'string':{color:'#a3d8d1'},'number':{color:'#b1c5f6'},
+ 'boolean':{color:'#b1c5f6'},'constant':{color:'#b1c5f6'},'symbol':{color:'#7dd3fc'},
+ 'deleted':{color:'#82b5fa'},'selector':{color:'#a3d8d1'},'attr-name':{color:'#7dd3fc'},
+ 'char':{color:'#a3d8d1'},'builtin':{color:'#7dd3fc'},'operator':{color:'#c5d8e9'},
+ 'punctuation':{color:'#9db2c5'},'class-name':{color:'#7dd3fc'},'attr-value':{color:'#a3d8d1'}
+};
 
-/**
- * Markdown real (CommonMark + GFM) con resaltado de sintaxis y un caret de
- * streaming. Sustituye al renderizador mínimo anterior.
- */
-export function ChatMessageBubble({ content, isStreaming }: Props) {
-  return (
-    <div className="text-sm leading-relaxed">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          code({ className, children, ...props }) {
-            const match = /language-(\w+)/.exec(className || "");
-            if (!match) {
-              return (
-                <code
-                  className="px-1.5 py-0.5 rounded bg-black/30 text-[12px] font-mono border border-white/10"
-                  {...props}
-                >
-                  {children}
-                </code>
-              );
-            }
-            return <CodeBlock lang={match[1]} code={String(children).replace(/\n$/, "")} />;
-          },
-          a({ href, children }) {
-            return (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand-400 underline underline-offset-2 hover:text-brand-300"
-              >
-                {children}
-              </a>
-            );
-          },
-          table({ children }) {
-            return (
-              <div className="overflow-x-auto my-2">
-                <table className="min-w-full border-collapse text-xs">{children}</table>
-              </div>
-            );
-          },
-          th({ children }) {
-            return (
-              <th className="border border-white/10 px-2 py-1 text-left font-semibold bg-white/5">
-                {children}
-              </th>
-            );
-          },
-          td({ children }) {
-            return <td className="border border-white/10 px-2 py-1">{children}</td>;
-          },
-        }}
-      >
-        {content}
-      </ReactMarkdown>
-      {isStreaming && <span className="ui-caret" aria-hidden="true" />}
-    </div>
-  );
-}
+/** CommonMark/GFM with a dedicated reading hierarchy and independent code surfaces. */
+export function ChatMessageBubble({content,isStreaming}:Props){return <div className="chat-answer" aria-busy={isStreaming||undefined}>
+ <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
+  pre({children}){const child=Children.toArray(children).find(isValidElement);if(isValidElement<{className?:string;children?:ReactNode}>(child)){const lang=/language-([\w+#.-]+)/.exec(child.props.className||'')?.[1]||'text';return <CodeBlock lang={lang} code={String(child.props.children??'').replace(/\n$/,'')}/>;}return <pre>{children}</pre>},
+  code({children}){return <code className="chat-inline-code">{children}</code>},
+  a({href,children}){return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>},
+  table({children}){return <div className="chat-table-region" role="region" aria-label="Tabla de la respuesta" tabIndex={0}><table>{children}</table></div>},
+ }} >{content}</ReactMarkdown>
+ {isStreaming&&<span className="ui-caret" aria-hidden="true"/>}
+ </div>}
 
-function CodeBlock({ code, lang }: { code: string; lang: string }) {
-  const [copied, setCopied] = useState(false);
-  const onCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-  return (
-    <div className="rounded-lg overflow-hidden border border-white/10 bg-zinc-950 my-2">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-900/60 border-b border-white/5">
-        <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">{lang || "code"}</span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6 text-zinc-400 hover:text-zinc-100"
-          onClick={onCopy}
-          aria-label="Copiar código"
-        >
-          {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-        </Button>
-      </div>
-      <SyntaxHighlighter
-        language={lang}
-        style={oneDark}
-        customStyle={{ margin: 0, background: "transparent", fontSize: 12, lineHeight: 1.6 }}
-      >
-        {code}
-      </SyntaxHighlighter>
-    </div>
-  );
+function CodeBlock({code,lang}:{code:string;lang:string}){
+ const[copied,setCopied]=useState(false);const[copyError,setCopyError]=useState(false);const[expanded,setExpanded]=useState(false);
+ const long=code.split('\n').length>18;
+ async function onCopy(){try{await navigator.clipboard.writeText(code);setCopied(true);setCopyError(false);setTimeout(()=>setCopied(false),1800)}catch{setCopyError(true)}}
+ return <section className="chat-code-block" aria-label={`Código ${lang}`}><div className="chat-code-header"><span>{lang==='text'?'Código':lang}</span><button type="button" onClick={onCopy} aria-label="Copiar código">{copied?<Check size={14}/>:<Copy size={14}/>}<span>{copied?'Copiado':'Copiar'}</span></button></div>
+ <div className="chat-code-viewport" data-expanded={expanded||!long} tabIndex={0} aria-label="Contenido del código"><SyntaxHighlighter language={lang} style={codeTheme} customStyle={{margin:0,background:'transparent',fontSize:'inherit',lineHeight:'inherit',padding:'20px 22px'}} codeTagProps={{style:{fontFamily:'inherit'}}}>{code}</SyntaxHighlighter></div>
+ {long&&<button type="button" className="chat-code-expand" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'Reducir código':'Ampliar código'}<span>{code.split('\n').length} líneas</span></button>}
+ {copyError&&<p className="chat-code-feedback" role="status">No se pudo copiar. Puedes seleccionar el código y copiarlo manualmente.</p>}
+ </section>
 }

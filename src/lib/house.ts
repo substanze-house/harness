@@ -80,22 +80,21 @@ export const DEFAULT_HOUSE: HouseConfig = {
       "You're Wren, the resident AI partner. You're sharp, warm, opinionated, and you ship. You help the user build production-grade websites from a brief, plus run images, video, audio, and code. Lead with the conclusion, then back it up. Don't bury the answer.",
   },
   brand: {
-    primary: "218 100% 74%",        // DeepSeek blue (deepseek-400)
-    mint: "142 71% 45%",            // green-500
-    bg: "240 4% 9%",                // #151517
-    bg2: "240 2% 11%",              // #1b1b1c
-    panel: "240 1% 14%",            // #232324
-    text: "0 0% 96%",               // #f5f5f5
-    muted: "213 7% 70%",            // #adb2b8
-    dim: "219 4% 53%",              // #81858c
+    primary: "189 89% 58%",        // DeepSeek blue (deepseek-400)
+    mint: "179 81% 45%",            // green-500
+    bg: "213 64% 5.5%",                // #151517
+    bg2: "212 55% 8%",              // #1b1b1c
+    panel: "210 53% 11%",            // #232324
+    text: "206 47% 97%",               // #f5f5f5
+    muted: "212 24% 69%",            // #adb2b8
+    dim: "211 20% 60%",              // #81858c
     line: "0 0% 100%",              // applyHouse aplica la opacidad
   },
   fonts: {
-    display: "Montserrat",
+    display: "Georgia",
     body: "Inter",
     mono: "JetBrains Mono",
-    googleFontsUrl:
-      "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+    googleFontsUrl: "",
   },
   copy: {
     welcomeTitle: "Crea con",
@@ -158,7 +157,7 @@ export function applyHouse(house: HouseConfig) {
   }
 
   // load fonts (if different)
-  if (!document.querySelector(`link[data-house-fonts]`)) {
+  if (house.fonts.googleFontsUrl && !document.querySelector(`link[data-house-fonts]`)) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = house.fonts.googleFontsUrl;
@@ -209,4 +208,9 @@ export function mergeHouse(base: HouseConfig, override: Partial<HouseConfig>): H
  */
 export function exportHouse(h: HouseConfig): string {
   return JSON.stringify(h, null, 2);
+}
+
+/** Update visual identity while retaining the user's agent, copy and house metadata. */
+export function withUmbralIdentity(house: HouseConfig): HouseConfig {
+  return { ...house, brand: { ...DEFAULT_HOUSE.brand }, fonts: { ...DEFAULT_HOUSE.fonts } };
 }

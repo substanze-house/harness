@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { applyHouse, DEFAULT_HOUSE, type HouseConfig } from "@/lib/house";
+import { applyHouse, DEFAULT_HOUSE, withUmbralIdentity, type HouseConfig } from "@/lib/house";
 import { STORAGE_KEYS } from "@/lib/persist";
 
 interface HouseState {
@@ -14,7 +14,7 @@ interface HouseState {
 }
 
 /** Sube cuando cambia el tema por defecto: fuerza el nuevo diseño. */
-const HOUSE_VERSION = 2;
+const HOUSE_VERSION = 3;
 
 type DeepPartial<T> = {
   [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K];
@@ -71,11 +71,11 @@ export const useHouse = create<HouseState>()(
       onRehydrateStorage: () => (state) => {
         if (state) {
           if ((state.houseVersion ?? 1) < HOUSE_VERSION) {
-            state.house = DEFAULT_HOUSE;
+            state.house = withUmbralIdentity(state.house);
             state.houseVersion = HOUSE_VERSION;
           }
-          if (/^(substance|depadua house|substanzehouse)$/i.test(state.house.house.name.trim())) {
-            state.house = { ...state.house, house: { ...state.house.house, name: 'SUBSTANZE', shortName: 'substanze', ...state.house.house.tagline === 'An open-source AI studio. Make it your own.' ? { tagline: DEFAULT_HOUSE.house.tagline } : {} }, copy: { ...state.house.copy, .../^(substance\.?|depadua house|substanzehouse)$/i.test(state.house.copy.welcomeHighlight) ? { welcomeHighlight: 'SUBSTANZE' } : {} } };
+          if (/^(substance|substanze|depadua house|substanzehouse)$/i.test(state.house.house.name.trim())) {
+            state.house = { ...state.house, house: { ...state.house.house, name: DEFAULT_HOUSE.house.name, shortName: 'substanze', ...state.house.house.tagline === 'An open-source AI studio. Make it your own.' ? { tagline: DEFAULT_HOUSE.house.tagline } : {} }, copy: { ...state.house.copy, .../^(substance\.?|depadua house|substanzehouse)$/i.test(state.house.copy.welcomeHighlight) ? { welcomeHighlight: 'SUBSTANZE' } : {} } };
           }
           applyHouse(state.house);
         }

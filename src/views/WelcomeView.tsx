@@ -19,7 +19,7 @@ export function WelcomeView() {
   const { defaultModel, lang } = useSettings();
   const { house } = useHouse();
   const es = lang === 'es';
-  const standardHouse = /^(Substance|SUBSTANZE|SubstanzeHouse|Depadua House)$/i.test(house.house.name);
+  const standardHouse = /^(Substance|SUBSTANZE|Substanze House|SubstanzeHouse|Depadua House)$/i.test(house.house.name);
   const capabilities = [
     { icon: MessageSquare, label: t('welcome.cap.chat.label'), desc: es ? 'Una conversación. Tu modelo. Tus ideas.' : 'Your conversation, your model, your ideas.', to: '/chat', kind: 'chat' },
     { icon: Globe, label: t('welcome.cap.websites.label'), desc: es ? 'Del primer brief a una web publicada.' : 'From a first brief to a published website.', to: '/websites', kind: 'web' },
@@ -37,7 +37,7 @@ export function WelcomeView() {
       <h1>{standardHouse ? <>{es ? 'Tu próximo' : 'Your next'}<br /><em>{es ? 'gran proyecto.' : 'great project.'}</em></> : house.copy.welcomeTitle}</h1>
       <p>{es ? 'Piensa, diseña y construye con IA. Elige tus modelos y reúne todo tu proceso creativo en un mismo estudio.' : 'Think, design and build with AI. Choose your models and bring your creative process into one studio.'}</p>
       <div className="home-actions"><Button className="app-primary" onClick={startChat}>{t('welcome.openChat')}<ArrowUpRight size={17} /></Button><Button variant="ghost" onClick={startWebsite}>{t('welcome.startWebsite')}<ArrowRight size={16} /></Button></div>
-    </div><div className="home-brand-art" aria-hidden="true"><div className="home-art-orbit"/><BrandMark /><span className="home-art-signature">{APP_NAME}<br /><span>IDEA → OUTPUT</span></span></div>
+    </div><div className="home-brand-art" aria-hidden="true"><img src="/brand/umbral-1600.webp" srcSet="/brand/umbral-640.webp 640w, /brand/umbral-1600.webp 1600w" sizes="(max-width:1000px) 90vw, 50vw" width="1600" height="900" alt=""/><span className="home-art-signature"><BrandMark/>Substanze House</span></div>
     <div className="home-hero-foot"><span>{es ? 'Un estudio. Todas tus posibilidades.' : 'One studio. Every possibility.'}</span><span>{String(projects.length).padStart(2, '0')} {es ? 'proyectos' : 'projects'}<i />{String(conversations.length).padStart(2, '0')} {es ? 'conversaciones' : 'conversations'}</span></div></header>
     <section className="home-tools" aria-labelledby="studio-tools-heading"><div className="home-section-heading"><h2 id="studio-tools-heading">{es ? 'Elige por dónde empezar' : 'Choose where to begin'}</h2><span className="home-section-note">06 / {es ? 'herramientas' : 'tools'}</span></div>
       <div className="home-capabilities">{capabilities.map((c, index) => <button type="button" className="home-capability" data-tool={c.kind} key={c.to} onClick={() => navigate(c.to)}><div className="home-tool-top"><span className="home-tool-icon"><c.icon size={21} /></span><span className="home-tool-number">0{index + 1}</span></div><div className="home-tool-title"><strong>{c.label}</strong><ArrowUpRight size={17} /></div><p>{c.desc}</p></button>)}</div>

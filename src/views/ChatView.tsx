@@ -10,7 +10,7 @@ import { ModelConnectionStatus } from '@/components/models/ModelConnectionStatus
 import { describeSelection } from '@/lib/model-selection';
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Send, Square, Paperclip, Mic, Plus, Sparkles, ChevronDown, Image as ImageIcon, Globe, Activity, KeyRound, FileText, Loader2, X, ThumbsUp, ThumbsDown } from "lucide-react";
+import { Send, Square, Paperclip, Mic, Plus, Sparkles, ChevronDown, Image as ImageIcon, Globe, Activity, KeyRound, FileText, Loader2, X, ThumbsUp, ThumbsDown, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useChat, type ChatMessage } from "@/stores/chat";
 import { useSettings } from "@/stores/settings";
@@ -19,6 +19,7 @@ import { getSystemPrompt, type PromptKey } from "@/lib/prompts";
 import { agentPromptBlock } from "@/lib/agent-prompt";
 import { appCapabilitiesPrompt } from "@/lib/app-context";
 import { memoryPrompt } from "@/lib/session-memory";
+import { platform } from "@/lib/platform";
 import { useAgents } from "@/stores/agents";
 import { useSessionLog } from "@/stores/session-log";
 import {
@@ -81,6 +82,8 @@ export function ChatView() {
   const recorderRef = useRef<DictationRecorder | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const followResponse = useRef(true);
+  const [showLatest, setShowLatest] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // resolve current conversation
@@ -103,13 +106,31 @@ export function ChatView() {
     : null;
   const assistantAuthor = currentAgent?.name ?? describeSelection(selectedModel).provider ?? "Asistente";
 
-  // auto-scroll to bottom
+  useEffect(() => {
+    followResponse.current = true;
+    setShowLatest(false);
+  }, [current?.id]);
+
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const viewport = el.querySelector<HTMLElement>("[data-radix-scroll-area-viewport]") ?? el;
-    viewport.scrollTo({ top: viewport.scrollHeight, behavior: "auto" });
-  }, [messages.length, messages[messages.length - 1]?.content]);
+    const onScroll = () => {
+      const nearBottom = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 96;
+      followResponse.current = nearBottom;
+      setShowLatest(!nearBottom);
+    };
+    viewport.addEventListener('scroll', onScroll, {passive:true});
+    return () => viewport.removeEventListener('scroll', onScroll);
+  }, [current?.id, messages.length === 0]);
+
+  // Follow new output only while the reader remains near the bottom.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const viewport = el.querySelector<HTMLElement>("[data-radix-scroll-area-viewport]") ?? el;
+    if (followResponse.current) viewport.scrollTo({ top: viewport.scrollHeight, behavior: "auto" });
+  }, [current?.id, messages.length, messages[messages.length - 1]?.content]);
 
   const handleSend = useCallback(
     async (textOverride?: string) => {
@@ -119,6 +140,8 @@ export function ChatView() {
       if ((!rawText && !hasReadable) || isThinking) return;
       // Si aún hay archivos leyéndose, espera a que terminen.
       if (pending.some((p) => p.status === "reading")) return;
+      followResponse.current = true;
+      setShowLatest(false);
 
       // El texto de los archivos se INYECTA en el mensaje (persiste y llega
       // a cualquier proveedor); las imágenes van como partes vision aparte.
@@ -350,6 +373,7 @@ export function ChatView() {
   const empty = messages.length === 0;
   return <div className="depadua-chat" data-empty={empty} data-density={chatDensity} data-width={chatWidth}>
     {!empty && <ScrollArea className="chat-transcript" ref={scrollRef}><div className="chat-messages"><div className="space-y-8">{messages.map((m,i)=><MessageRow key={m.id} message={m} isLast={i===messages.length-1} showTimestamps={showTimestamps} author={assistantAuthor}/>)}</div></div></ScrollArea>}
+    {showLatest && <button className="chat-return-latest" type="button" onClick={() => {followResponse.current=true;setShowLatest(false);const el=scrollRef.current;const viewport=el?.querySelector<HTMLElement>('[data-radix-scroll-area-viewport]')??el;viewport?.scrollTo({top:viewport.scrollHeight,behavior:'auto'});}}>{ui('Ver última respuesta')}</button>}
     {empty && <div className="workbench-empty-stage"><div className="chat-welcome"><span className="chat-welcome-mark"><BrandMark width={34} height={34}/></span><p className="chat-welcome-kicker">SUBSTANZE / {lang === 'es' ? 'Tu estudio de IA' : 'Your AI studio'}</p><h2>{lang === 'es' ? 'Dale forma a tu próxima idea.' : 'Give your next idea a shape.'}</h2><p className="chat-welcome-tagline">{lang === 'es' ? 'Tu criterio. Tus modelos. Un espacio para crear.' : 'Your direction. Your models. A space to create.'}</p></div></div>}
     <section className="chat-dock" aria-label={ui("Escribir un mensaje")}>
             {needsSetup && (
@@ -485,7 +509,7 @@ export function ChatView() {
   </div>;
 }
 
-function MessageRow({
+export function MessageRow({
   message,
   isLast,
   showTimestamps,
@@ -499,6 +523,8 @@ function MessageRow({
   useUiLanguage();
   const t = useT();
   const isUser = message.role === "user";
+  const [copiedResponse,setCopiedResponse] = useState(false);
+  const copyResponse = async () => { try { await navigator.clipboard.writeText(message.content); setCopiedResponse(true); setTimeout(() => setCopiedResponse(false),1800); } catch { toast.error(ui("No se pudo copiar la respuesta.")); } };
   const updateMessage = useChat((s) => s.updateMessage);
   const activeId = useChat((s) => s.activeId);
   const toggleFeedback = (f: "like" | "dislike") => {
@@ -557,7 +583,7 @@ function MessageRow({
               : "bg-card border border-border"
           )}
         >
-          {message.collaborationTasks && <div className="mb-2 border-b pb-2 space-y-1" aria-label={ui("Tablero de colaboración")}>{message.collaborationTasks.map(task=><div key={task.id} className="flex flex-wrap gap-2 text-xs"><span>{task.status==='done'?'✓':task.status==='error'?'✗':task.status==='running'?'…':'○'} {ui(task.label)}</span><span className="text-muted-foreground break-all">{describeSelection(task.model).provider} · {describeSelection(task.model).modelName}</span></div>)}</div>}
+          {message.collaborationTasks && message.collaborationTasks.length > 0 && <details className="chat-task-list"><summary>{ui("Actividad de herramientas")} <span>{message.collaborationTasks.length}</span></summary><ul>{message.collaborationTasks.map(task=><li key={task.id}><span>{task.status==='done'?'✓':task.status==='error'?'!':task.status==='running'?'…':'○'} {ui(task.label)}</span><small>{describeSelection(task.model).provider} · {describeSelection(task.model).modelName}</small></li>)}</ul></details>}
           <ChatMessageBubble
             content={providerMessageForDisplay(
               isUser ? maskSecrets(message.content) : message.content,
@@ -568,7 +594,8 @@ function MessageRow({
         </div>
 
         {!isUser && message.status === "complete" && (
-          <div className="flex items-center gap-2 mt-1 text-[10px]" style={{ color: "var(--ui-fg-dim)" }}>
+          <div data-message-actions role="group" aria-label={ui("Acciones de la respuesta")} className="flex items-center gap-2 mt-1 text-[10px]" style={{ color: "var(--ui-fg-dim)" }}>
+            <button type="button" onClick={copyResponse} aria-label={ui("Copiar respuesta")} className="chat-copy-response">{copiedResponse?<Check size={14}/>:<Copy size={14}/>}<span>{ui(copiedResponse?"Copiado":"Copiar respuesta")}</span></button>
             {message.usage && (
               <>
                 <span>↑ {message.usage.prompt ?? 0}</span>

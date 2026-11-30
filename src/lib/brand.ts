@@ -1,5 +1,5 @@
 /** Nombre de producto único. Nada de Mavis, Depadua ni DepaduaLab. */
-export const APP_NAME = "SUBSTANZE";
+export const APP_NAME = "Substanze House";
 
 /** Paleta de comandos (Ctrl+K). */
 export const PALETTE_EVENT = "substanze:open-palette";

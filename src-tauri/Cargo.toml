@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Substance — AI-powered desktop studio"
 authors = ["Substance"]
 edition = "2021"
+autobins = false
 rust-version = "1.77"
+
+[[bin]]
+name = "substanze-house"
+path = "src/main.rs"
 
 [lib]
 name = "substance_lib"

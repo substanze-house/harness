@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "SUBSTANZE",
+  "productName": "Substanze House",
   "version": "0.1.0",
   "identifier": "com.depadua.house",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "SUBSTANZE",
+        "title": "Substanze House",
         "width": 1440,
         "height": 900,
         "minWidth": 1100,
@@ -22,7 +22,7 @@
         "fullscreen": false,
         "resizable": true,
         "center": true,
-        "backgroundColor": "#0a0a0a"
+        "backgroundColor": "#050d17"
       }
     ],
     "security": {
@@ -45,9 +45,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "DEPADUA.LAB",
+    "publisher": "Substanze House",
     "category": "DeveloperTool",
-    "shortDescription": "AI-powered desktop studio, by DEPADUA.LAB.",
-    "longDescription": "SUBSTANZE is an AI studio you can download, fork, and make your own. Chat, build websites, generate images, video, music and voice — same engine, your house."
-  }
+    "shortDescription": "Espacios para crear con IA.",
+    "longDescription": "Substanze House integra espacios de trabajo para software, conversación y contenido con proveedores y modelos locales compatibles. Un proyecto en desarrollo de Antonio Jose De Padua Perez."
+  },
+  "mainBinaryName": "substanze-house"
 }

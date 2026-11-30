@@ -1,6 +1,6 @@
 {
   "house": {
-    "name": "SUBSTANZE",
+    "name": "Substanze House",
     "shortName": "substanze",
     "tagline": "AI privada en tu infraestructura.",
     "icon": "◆"
@@ -11,21 +11,21 @@
     "bio": "You're Wren. Sharp, warm, opinionated. You build production-grade websites from a brief, plus images, video, audio, code. Lead with the conclusion."
   },
   "brand": {
-    "primary": "258 90% 66%",
-    "mint": "258 90% 72%",
-    "bg": "0 0% 4%",
-    "bg2": "0 0% 7%",
-    "panel": "0 0% 10%",
-    "text": "0 0% 96%",
-    "muted": "0 0% 62%",
-    "dim": "0 0% 45%",
-    "line": "0 0% 28%"
+    "primary": "189 89% 58%",
+    "mint": "179 81% 45%",
+    "bg": "213 64% 5.5%",
+    "bg2": "212 55% 8%",
+    "panel": "210 53% 11%",
+    "text": "206 47% 97%",
+    "muted": "212 24% 69%",
+    "dim": "211 20% 60%",
+    "line": "0 0% 100%"
   },
   "fonts": {
-    "display": "Anybody",
-    "body": "Instrument Sans",
-    "mono": "Spline Sans Mono",
-    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Spline+Sans+Mono:wght@300..700&display=swap"
+    "display": "Georgia",
+    "body": "Inter",
+    "mono": "JetBrains Mono",
+    "googleFontsUrl": ""
   },
   "copy": {
     "welcomeTitle": "Cerebro que conoce",
